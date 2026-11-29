@@ -58,6 +58,7 @@ section.route-list{margin:8px 0 14px}
 .card-title{display:block;font-weight:700;font-size:14px;overflow-wrap:anywhere}
 .priority{display:inline-block;margin-left:6px;color:#4a6156;font-size:11px;font-weight:600}
 .closed-label{display:inline-block;margin-left:6px;color:#8a3e2b;font-size:11px;font-weight:600}
+.visited-label{display:inline-block;margin-left:6px;color:var(--muted);font-size:11px;font-weight:600}
 .card-meta{display:block;font-size:12px;color:var(--muted)}
 .toggle{color:var(--key);font-size:17px;line-height:1}
 .details{border-top:1px solid var(--line);padding:8px 10px 11px;font-size:13px}
@@ -111,7 +112,7 @@ dd{margin:0;overflow-wrap:anywhere}
     <div class="controls">
       <input id="query" type="search" placeholder="搜景点、餐馆或菜名" aria-label="搜索景点或餐馆">
       <nav id="routes" aria-label="选择路线"></nav>
-      <nav id="days" aria-label="每日完整路线"></nav>
+      <nav id="days" aria-label="每日路线"></nav>
       <label class="dining-switch"><input type="checkbox" id="show-dining" checked>显示顺路餐馆</label>
     </div>
     <div id="route-notes"></div>
@@ -133,7 +134,7 @@ const {routes, days, evenings, places, dining, basemap} = JSON.parse(document.ge
 const get = id => document.getElementById(id);
 const routePlaces = Object.fromEntries(Object.keys(routes).map(key => [key, places.filter(p => p.route === key)]));
 const placesById = new Map(places.map(p => [p.id,p]));
-const colorFor = p => p.after ? "#98413f" : routes[p.route].color;
+const colorFor = p => p.visited ? "#626a65" : p.after ? "#98413f" : routes[p.route].color;
 let selected = null;
 let activeRoute = "";
 let activeDay = null;
@@ -174,14 +175,15 @@ map.on("zoomend", () => {
 const overlay = L.canvas();
 const dayLines = L.layerGroup().addTo(map);
 const eveningPins = L.layerGroup().addTo(map);
-const ferry = [[31.23466,121.48896], routePlaces.E.at(-1).coord];
+const ferryStop = placesById.get("E10");
 const shoreBends = {
   "B05:B06": [[31.2462,121.4902],[31.2476,121.4931]],
   "D08:D09": [[31.1731,121.4583],[31.1808,121.4574],[31.1837,121.4589],[31.18585,121.4611]],
   "D08:D10": [[31.1731,121.4583],[31.1808,121.4574],[31.1837,121.4589]]
 };
-const ferryLine = L.polyline(ferry,{renderer:overlay,color:"#386c70",dashArray:"4 5",weight:2.4})
-  .bindTooltip("东金线轮渡 · 金陵东路 ↔ 东昌路");
+const ferryLine = L.polyline([[31.23466,121.48896],ferryStop.coord],{
+  renderer:overlay,color:colorFor(ferryStop),dashArray:"4 5",weight:2.4,opacity:.6
+}).bindTooltip("东金线轮渡 · 已体验");
 
 function el(tag, value="", className="") {
   const node = document.createElement(tag);
@@ -216,6 +218,7 @@ function dayStops() {
 }
 function stopLabel(p) {
   if (p.after) return "餐";
+  if (p.visited) return "✓";
   if (activeDay !== null) return String(days[activeDay].stops.findIndex(([id]) => id === p.id) + 1);
   return p.id.slice(1);
 }
@@ -225,8 +228,9 @@ function withDining(stops) {
     : stops;
 }
 
-for (const [key, stops] of Object.entries(routePlaces)) {
+for (const [key, allStops] of Object.entries(routePlaces)) {
   lineLayers[key] = L.layerGroup().addTo(map);
+  const stops = allStops.filter(p => !p.visited);
   stops.slice(1).forEach((p,i) => {
     const previous = stops[i];
     const byTrain = /号线/.test(p.transit);
@@ -261,7 +265,7 @@ function renderEveningPins() {
   eveningPins.clearLayers();
   if (activeDay === null || eveningPanel.hidden || !eveningPanel.open) return;
   const points = evenings[activeDay].points;
-  eveningPins.addLayer(L.polyline(points.map(p=>p.coord),{
+  if (points.length > 1) eveningPins.addLayer(L.polyline(points.map(p=>p.coord),{
     renderer:overlay,color:"#674582",weight:3,dashArray:"3 6",interactive:false
   }));
   for (const point of points) {
@@ -429,9 +433,8 @@ function render() {
     const r = routes[activeRoute];
     notes.replaceChildren(el("strong",activeRoute + " · " + r.name),el("p",r.summary + "。"+r.transit));
   } else {
-    notes.replaceChildren(el("strong","11 月 30 日至 12 月 3 日 · 四天完整路线"),
-      el("p","打开任意一天可看完整顺序和晚上安排，带「重点」的点可以优先选。"));
-    notes.append(outLink("查外滩到陆家嘴公交／地铁 ↗",directions(endpoint(routePlaces.A[4]),endpoint(routePlaces.E[5]))));
+    notes.replaceChildren(el("strong","11 月 30 日至 12 月 3 日 · 行程已更新"),
+      el("p","灰色勾号表示已去过。打开任意一天可看剩下的景点、顺路餐馆和晚上安排。"));
   }
   const list = get("list");
   list.replaceChildren();
@@ -447,16 +450,14 @@ function render() {
   if (planned && !keyword) planned.slice(1).forEach((p,i) => {
     const previous = planned[i];
     const transfer = days[activeDay].stops[i+1][1];
-    const crossesByFerry = previous.id === "E10" && p.route === "A";
-    const points = crossesByFerry ? [ferry[0],p.coord] : segment(previous,p);
-    dayLines.addLayer(L.polyline(points,{
+    dayLines.addLayer(L.polyline(segment(previous,p),{
       renderer:overlay,color:routes[p.route].color,opacity:.9,weight:3.5,
-      dashArray:!crossesByFerry && /号线/.test(transfer) ? "6 6" : undefined,interactive:false
+      dashArray:/号线/.test(transfer) ? "6 6" : undefined,interactive:false
     }));
   });
   if (selected && !visible.includes(selected)) selected = null;
   const sections = planned
-    ? [[visible,"当天完整顺序","#4a6156"]]
+    ? [[visible,"当天游览顺序","#4a6156"]]
     : Object.entries(routes).map(([key,r]) => [visible.filter(p=>p.route===key),key + " · " + r.name,r.color]);
   for (const [found,heading,color] of sections) {
     if (!found.length) continue;
@@ -474,6 +475,7 @@ function render() {
       const closed = planned && days[activeDay].closed_stops?.includes(p.id);
       if (planned && days[activeDay].highlights.includes(p.id)) title.append(el("span","重点","priority"));
       if (closed) title.append(el("span","当天闭馆","closed-label"));
+      if (p.visited) title.append(el("span","已去过","visited-label"));
       const subtitle = p.after ? p.best + " · " + p.list_name : p.reason + (closed ? "" : " · " + p.best);
       main.append(title,el("span",subtitle,"card-meta"));
       button.append(el("span",stopLabel(p),"number"),main,el("span","+","toggle"));
@@ -487,8 +489,10 @@ function render() {
     list.append(section);
   }
   const meals = visible.filter(p=>p.after).length;
+  const visitedCount = visible.filter(p=>p.visited).length;
   get("result").textContent = visible.length
-    ? "显示 " + (visible.length-meals) + " 个景点" + (meals ? " · " + meals + " 家可选餐馆" : "")
+    ? "显示 " + (visible.length-meals) + " 个景点" + (visitedCount ? " · " + visitedCount + " 个已去过" : "") +
+      (meals ? " · " + meals + " 家可选餐馆" : "")
     : "没有找到匹配的地方";
   focusMap(visible);
   renderEvening(keyword);
