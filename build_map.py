@@ -99,18 +99,24 @@ def script_json(value):
 def build(output):
     template = (ROOT / "map.template.html").read_text(encoding="utf-8")
     places = read_places()
-    place_ids = {place["id"] for place in places}
+    places_by_id = {place["id"]: place for place in places}
     for day in DAYS:
-        if any(stop_id not in place_ids for stop_id, _ in day["stops"]):
+        if any(stop_id not in places_by_id for stop_id, _ in day["stops"]):
             raise ValueError(f'精选路线含未知点位：{day["name"]}')
+    dining = json.loads((ROOT / "dining.json").read_text(encoding="utf-8"))
+    for restaurant in dining:
+        restaurant["route"] = places_by_id[restaurant["after"]]["route"]
+        restaurant["query"] = restaurant["name"]
     replacements = {
         "PLACE_COUNT": str(len(places)),
+        "DINING_COUNT": str(len(dining)),
         "LEAFLET_CSS": (ROOT / "vendor/leaflet.css").read_text(encoding="utf-8"),
         "LEAFLET_JS": (ROOT / "vendor/leaflet.min.js").read_text(encoding="utf-8"),
         "MAP_DATA": script_json({
             "routes": ROUTES,
             "days": DAYS,
             "places": places,
+            "dining": dining,
             "basemap": json.loads((ROOT / "basemap.json").read_text(encoding="utf-8"))
         })
     }

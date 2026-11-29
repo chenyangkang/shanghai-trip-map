@@ -1,0 +1,268 @@
+[
+  {
+    "id": "F01",
+    "after": "A06",
+    "name": "沪西老弄堂面馆（广东路店）",
+    "coord": [
+      31.23468,
+      121.47749
+    ],
+    "address": "黄浦区广东路500号世界贸易大厦1楼",
+    "best": "豫园后吃午饭",
+    "order": "蛤蜊猪肝拌面、炸猪排",
+    "budget": "高德截图参考¥44/人",
+    "hours": "通常有午晚市，下午营业时间在不同平台上有差异",
+    "list_name": "高德扫街榜截图 Top 5",
+    "source": "https://www.amap.com/ranking/shanghai/food",
+    "details": "https://gs.ctrip.com/html5/you/foods/fooddetail/2/78133922.html",
+    "amap": "https://www.amap.com/place/B0FFKXLHMM",
+    "note": "豫园逛完向西北走，吃完再往南京东路。正餐高峰可能排队。"
+  },
+  {
+    "id": "F02",
+    "after": "A03",
+    "name": "沈大成（南京东路店）",
+    "coord": [
+      31.23768,
+      121.47381
+    ],
+    "address": "黄浦区南京东路636号",
+    "best": "南京路买点心",
+    "order": "桂花条头糕、双酿团",
+    "budget": "普通糕团约¥5–15/件",
+    "hours": "文旅资料列06:30–21:00，各窗口与售罄时间不同",
+    "list_name": "高德2025状元榜·美食",
+    "source": "https://www.amap.com/ranking/shanghai/food/310101",
+    "details": "https://www.meet-in-shanghai.net/cn/food/shen-dacheng-nanjing-east-road-393337/",
+    "amap": "https://www.amap.com/place/B00155H99S",
+    "note": "顺手买一两样带走。想吃特定糕团，早点问窗口。"
+  },
+  {
+    "id": "F03",
+    "after": "A05",
+    "name": "山西面馆（浦电路店）",
+    "coord": [
+      31.22231,
+      121.52342
+    ],
+    "address": "浦东新区浦电路336号",
+    "best": "看完外滩回浦东吃",
+    "order": "手工刀削面",
+    "budget": "以菜单为准",
+    "hours": "公开资料未确认营业时段，晚到先查看门店页或电话问",
+    "list_name": "高德烟火小店榜",
+    "source": "https://www.amap.com/ranking/shanghai/shop/310115",
+    "details": "",
+    "amap": "https://www.amap.com/place/B0FFGTHV21",
+    "note": "6号线浦电路站4号口附近。适合回浦东想吃一碗热面的晚上。"
+  },
+  {
+    "id": "F04",
+    "after": "B11",
+    "name": "万寿斋（山阴路店）",
+    "coord": [
+      31.2679,
+      121.48032
+    ],
+    "address": "虹口区山阴路123号",
+    "best": "鲁迅公园后吃早饭",
+    "order": "鲜肉小笼、三鲜大馄饨",
+    "budget": "约¥20–30/人",
+    "hours": "清早营业；晚间收档时间以门店为准",
+    "list_name": "虹口区文旅资料推荐",
+    "source": "https://www.shhk.gov.cn/xwzx/002008/002008040/20221011/46d8f758-c6cd-4887-8f03-e606f633e62b.html",
+    "details": "https://you.ctrip.com/food/shanghai2/4994271.html",
+    "amap": "https://www.amap.com/place/B001536432",
+    "note": "沿山阴路往多伦路走时顺路。座位少，有时要拼桌。"
+  },
+  {
+    "id": "F05",
+    "after": "B06",
+    "name": "福和面馆（昆山花园路上海总店）",
+    "coord": [
+      31.24865,
+      121.48291
+    ],
+    "address": "虹口区天潼路328号1楼112室",
+    "best": "北外滩后吃晚饭",
+    "order": "猪肝腰花双浇面",
+    "budget": "参考约¥45/人，双浇另计",
+    "hours": "参考07:30–21:00，以门店为准",
+    "list_name": "高德2025状元榜·美食",
+    "source": "https://www.amap.com/ranking/shanghai/food/310109",
+    "details": "https://guide.16fan.com/inode/347342.html",
+    "amap": "https://www.amap.com/place/B0HRDAW2KW",
+    "note": "看完北外滩往乍浦路、天潼路方向走。店名含「昆山花园路」，按高德门店页的天潼路地址导航。"
+  },
+  {
+    "id": "F06",
+    "after": "C03",
+    "name": "味香斋（雁荡路店）",
+    "coord": [
+      31.22278,
+      121.46534
+    ],
+    "address": "黄浦区雁荡路14号",
+    "best": "复兴公园边吃早午饭",
+    "order": "麻酱面配小牛汤",
+    "budget": "约¥20–35/人",
+    "hours": "参考06:30–21:00",
+    "list_name": "老字号｜媒体实访",
+    "source": "https://www.jfdaily.com/sgh/detail?id=4027519",
+    "details": "https://gs.ctrip.com/html5/you/foods/Shanghai2/6977327.html",
+    "amap": "https://www.amap.com/place/B00154YR8Z",
+    "note": "走复兴公园北侧雁荡路，适合想简单吃一碗面的时候。"
+  },
+  {
+    "id": "F07",
+    "after": "C05",
+    "name": "晓平饭店（嘉善路店）",
+    "coord": [
+      31.21127,
+      121.45487
+    ],
+    "address": "徐汇区嘉善路202号（近永嘉路）",
+    "best": "田子坊后吃本帮午饭",
+    "order": "响油鳝丝、葱油黄贝、红烧肉",
+    "budget": "高德截图参考¥112/人",
+    "hours": "参考11:00–14:00、17:00–21:00；下午休市",
+    "list_name": "高德烟火小店榜（截图）",
+    "source": "https://www.amap.com/ranking/shanghai/shop/310104",
+    "details": "https://gs.ctrip.com/html5/you/foods/fooddetail/13752/371299.html",
+    "amap": "https://www.amap.com/place/B00155LWOY",
+    "note": "适合两三个人点菜分着吃。想吃得简单可选附近的味香斋。"
+  },
+  {
+    "id": "F08",
+    "after": "C12",
+    "name": "兰心餐厅（进贤路店）",
+    "coord": [
+      31.22358,
+      121.45534
+    ],
+    "address": "黄浦区进贤路130号",
+    "best": "逛完张园吃晚饭",
+    "order": "红烧肉、油爆虾、糖醋小黄鱼",
+    "budget": "约¥80–130/人",
+    "hours": "通常11:00–14:00、17:00起，晚间收档以门店为准",
+    "list_name": "米其林必比登推介",
+    "source": "https://guide.michelin.com/sg/zh_CN/shanghai-municipality/shanghai/restaurant/lan-xin-jinxian-road",
+    "details": "https://www.cityhui.com/shop/17932.html",
+    "amap": "https://www.amap.com/place/B00154YTJR",
+    "note": "逛完张园步行往南去进贤路。门面小，晚餐高峰可能排队。"
+  },
+  {
+    "id": "F09",
+    "after": "D06",
+    "name": "龙华素斋（龙华路店）",
+    "coord": [
+      31.17813,
+      121.44787
+    ],
+    "address": "徐汇区龙华路2787号染香楼1楼",
+    "best": "龙华寺旁吃午饭",
+    "order": "素汤面、素点",
+    "budget": "约¥20–40/人",
+    "hours": "以早午市为主，建议15:00前到，收档时间以门店为准",
+    "list_name": "高德2025状元榜·美食",
+    "source": "https://www.amap.com/ranking/shanghai/food/310104",
+    "details": "https://gs.ctrip.com/html5/you/foods/ctripyouyoustar2/5012387.html",
+    "amap": "https://www.amap.com/place/B001570TYB",
+    "note": "在龙华寺东侧，吃完再去滨江。"
+  },
+  {
+    "id": "F10",
+    "after": "D09",
+    "name": "牧羊餐厅",
+    "coord": [
+      31.20173,
+      121.43243
+    ],
+    "address": "徐汇区天平路208弄车间1号（近康平路）",
+    "best": "西岸后回徐汇吃晚饭",
+    "order": "响油鳝丝、油爆虾",
+    "budget": "参考约¥90/人",
+    "hours": "有午晚市，具体营业与休市时段以门店为准",
+    "list_name": "高德烟火小店榜",
+    "source": "https://www.amap.com/ranking/shanghai/shop/310104",
+    "details": "https://gs.ctrip.com/html5/you/foods/fooddetail/2/361127.html",
+    "amap": "https://www.amap.com/place/B00155D9L0",
+    "note": "从西岸回徐汇街区时可选。龙华中路站搭7号线到肇嘉浜路站，再步行。"
+  },
+  {
+    "id": "F11",
+    "after": "A03",
+    "name": "莱莱小笼（天津路店）",
+    "coord": [
+      31.23807,
+      121.47261
+    ],
+    "address": "黄浦区天津路506号",
+    "best": "南京路旁吃小笼",
+    "order": "蟹粉小笼、鲜肉小笼",
+    "budget": "高德截图参考¥64/人",
+    "hours": "参考08:00–14:00、15:00–20:00，收档时间看门店",
+    "list_name": "高德扫街榜截图 Top 18",
+    "source": "https://www.amap.com/ranking/shanghai/food/310101",
+    "details": "https://gs.ctrip.com/html5/you/foods/fooddetail/2/7511196.html",
+    "amap": "https://www.amap.com/place/B001557EGG",
+    "note": "南京路往北拐到天津路就到。适合替换当天的浇头面。"
+  },
+  {
+    "id": "F12",
+    "after": "C03",
+    "name": "光明邨大酒家（淮海中路总店）",
+    "coord": [
+      31.22239,
+      121.46292
+    ],
+    "address": "黄浦区淮海中路588号",
+    "best": "复兴公园后买鲜肉月饼",
+    "order": "鲜肉月饼、熟食；堂食可点响油鳝丝",
+    "budget": "截图堂食参考¥69/人，外带按件",
+    "hours": "外卖窗口与午晚堂食分开，具体看门店",
+    "list_name": "高德扫街榜截图 Top 26",
+    "source": "https://www.amap.com/ranking/shanghai/food/310101",
+    "details": "https://gs.ctrip.com/html5/you/foods/fooddetail/2/4994197.html",
+    "amap": "https://www.amap.com/place/B00155L02C",
+    "note": "离复兴公园北侧不远，月饼窗口排长队时可直接略过。"
+  },
+  {
+    "id": "F13",
+    "after": "C12",
+    "name": "台湾风味小吃（长乐邨店）",
+    "coord": [
+      31.22222,
+      121.45426
+    ],
+    "address": "黄浦区长乐路203号",
+    "best": "张园后吃简餐",
+    "order": "卤肉饭、咸蛋黄肉饼",
+    "budget": "高德截图参考¥28/人",
+    "hours": "以门店当天时段为准",
+    "list_name": "高德2026烟火小店（截图）",
+    "source": "https://www.amap.com/ranking/shanghai/shop/310101",
+    "details": "",
+    "amap": "https://www.amap.com/place/B0FFHS1IE2",
+    "note": "从张园向南走到长乐路。想简单吃顿饭时可替代兰心。"
+  },
+  {
+    "id": "F14",
+    "after": "A05",
+    "name": "湖南特色牛肉米粉",
+    "coord": [
+      31.22747,
+      121.51494
+    ],
+    "address": "浦东新区南泉北路1035号",
+    "best": "外滩后回浦东吃米粉",
+    "order": "红烧牛肉宽粉",
+    "budget": "高德截图参考¥20/人",
+    "hours": "以门店当天时段为准",
+    "list_name": "高德2026烟火小店（截图）",
+    "source": "https://www.amap.com/ranking/shanghai/shop/310115",
+    "details": "",
+    "amap": "https://www.amap.com/place/B00155FZ4Z",
+    "note": "回浦东后再吃的另一选项，适合想吃辣；与浦电路山西面馆二选一。"
+  }
+]

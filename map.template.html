@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>上海四日地图 · 53 个地方</title>
+<title>上海四日地图 · 景点与顺路餐馆</title>
 <style>@@LEAFLET_CSS@@</style>
 <style>
 :root{color-scheme:light;--paper:#f9f7f0;--ink:#1c2b2a;--muted:#526461;--line:#dce1d6;--deep:#1c3734;--white:#fffefa}
@@ -32,6 +32,8 @@ nav button,.chip{border:1px solid var(--line);background:var(--white);padding:5p
 #routes button{padding-inline:7px}
 nav button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
 #days{margin-top:7px}
+.dining-switch{display:inline-flex;align-items:center;gap:5px;margin-top:8px;color:var(--muted);font-size:13px}
+.dining-switch input{accent-color:#98413f}
 .route-key{display:inline-block;color:var(--key);font-weight:800;margin-right:3px}
 nav button[aria-pressed=true] .route-key{color:#ddede6}
 #route-notes{padding:13px 19px;background:#edf1e9;border-bottom:1px solid var(--line);font-size:13px;color:#344e49}
@@ -43,6 +45,7 @@ section.route-list{margin:8px 0 14px}
 .route-list h2{margin:6px 0;font-size:15px;border-left:4px solid var(--key);padding-left:9px}
 .card{margin:4px 0;border:1px solid var(--line);background:var(--white);border-radius:7px}
 .card.active{border-color:var(--key);box-shadow:0 1px 6px #24352b15}
+.card.dining-card{background:#fff7ed}
 .card-select{width:100%;display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;text-align:left;gap:7px;padding:8px;border:0;border-radius:7px;background:transparent}
 .number{display:inline-grid;place-items:center;color:#fff;background:var(--key);font-size:13px;font-weight:700;width:28px;height:26px;border-radius:5px;font-variant-numeric:tabular-nums}
 .card-main{min-width:0}
@@ -68,6 +71,7 @@ dd{margin:0;overflow-wrap:anywhere}
 #legend .sample:first-child{border-top-style:solid;margin-left:0}
 .marker-num{color:#fff;background:var(--key);border:2px solid #fff;box-shadow:0 1px 4px #23383275;border-radius:50%;font:700 11px/1 Arial,sans-serif;display:grid;place-items:center;width:24px;height:24px}
 .marker-num.active{scale:1.23;outline:2px solid var(--key)}
+.marker-num.dining-pin{width:22px;height:22px;border-radius:5px;font-family:inherit}
 .map-tip{font-weight:700}
 .map-label{font:700 13px/1.2 "Noto Sans CJK SC",sans-serif;color:#687d70;letter-spacing:.18em;text-shadow:0 0 4px #fff,0 0 4px #fff;white-space:nowrap;pointer-events:none}
 .map-label.water{color:#306d77}
@@ -90,24 +94,25 @@ dd{margin:0;overflow-wrap:anywhere}
 </head>
 <body>
 <header>
-  <div><h1>上海四日地图</h1><p>@@PLACE_COUNT@@ 个地方 · 5 条路线</p></div>
+  <div><h1>上海四日地图</h1><p>@@PLACE_COUNT@@ 个景点 · @@DINING_COUNT@@ 家顺路餐馆 · 5 条路线</p></div>
   <button id="locate" type="button">◎ 定位我</button>
 </header>
 <div id="status" role="status"></div>
 <main>
   <aside aria-label="路线与景点">
     <div class="controls">
-      <input id="query" type="search" placeholder="搜景点、街区或场馆" aria-label="搜索景点">
+      <input id="query" type="search" placeholder="搜景点、餐馆或菜名" aria-label="搜索景点或餐馆">
       <nav id="routes" aria-label="选择路线"></nav>
       <nav id="days" aria-label="四天混搭精选"></nav>
+      <label class="dining-switch"><input type="checkbox" id="show-dining" checked>显示顺路餐馆</label>
     </div>
     <div id="route-notes"></div>
     <div id="result" aria-live="polite"></div>
     <div id="list"></div>
-    <p class="disclosure">开放及票务核对于 2026-11-29。票价为常规成人参考，节假日与展览变动请看各点链接。地图点位可离线查看，百度和预约网页需要联网。</p>
+    <p class="disclosure">开放及票务核对于 2026-11-29。票价为常规成人参考。餐馆人均和榜单名次随时间变化，以门店和高德 App 当天信息为准。地图可离线查看，导航及预约网页需要联网。</p>
   </aside>
   <div id="map-wrap">
-    <div id="map" aria-label="上海景点和路线地图"></div>
+    <div id="map" aria-label="上海景点、餐馆和路线地图"></div>
     <div id="legend"><span class="sample"></span>步行串联<span class="sample"></span>建议搭车／轮渡 · 连线示意</div>
   </div>
 </main>
@@ -115,10 +120,11 @@ dd{margin:0;overflow-wrap:anywhere}
 <script id="map-data" type="application/json">@@MAP_DATA@@</script>
 <script>
 "use strict";
-const {routes, days, places, basemap} = JSON.parse(document.getElementById("map-data").textContent);
+const {routes, days, places, dining, basemap} = JSON.parse(document.getElementById("map-data").textContent);
 const get = id => document.getElementById(id);
 const routePlaces = Object.fromEntries(Object.keys(routes).map(key => [key, places.filter(p => p.route === key)]));
 const placesById = new Map(places.map(p => [p.id,p]));
+const colorFor = p => p.after ? "#98413f" : routes[p.route].color;
 let selected = null;
 let activeRoute = "";
 let activeDay = null;
@@ -193,6 +199,11 @@ function segment(previous,p) {
 function dayStops() {
   return activeDay === null ? null : days[activeDay].stops.map(([id]) => placesById.get(id));
 }
+function withDining(stops) {
+  return get("show-dining").checked
+    ? stops.flatMap(stop => [stop,...dining.filter(restaurant => restaurant.after === stop.id)])
+    : stops;
+}
 
 for (const [key, stops] of Object.entries(routePlaces)) {
   lineLayers[key] = L.layerGroup().addTo(map);
@@ -208,13 +219,13 @@ for (const [key, stops] of Object.entries(routePlaces)) {
   });
 }
 function iconFor(p, active=false) {
-  const number = p.id.slice(1).replace(/^0/,"");
+  const label = p.after ? "餐" : p.id.slice(1).replace(/^0/,"");
   return L.divIcon({
     className:"dot-shell", html:'<span class="marker-num' + (active ? ' active' : '') +
-      '" style="--key:' + routes[p.route].color + '">' + number + '</span>',iconSize:[24,24],iconAnchor:[12,12]
+      (p.after ? ' dining-pin' : '') + '" style="--key:' + colorFor(p) + '">' + label + '</span>',iconSize:[24,24],iconAnchor:[12,12]
   });
 }
-for (const p of places) {
+for (const p of [...places,...dining]) {
   const marker = L.marker(p.coord,{icon:iconFor(p),riseOnHover:true}).bindTooltip(p.id + " · " + p.name,{className:"map-tip",direction:"top",offset:[0,-11]});
   marker.on("add", () => marker.getElement()?.setAttribute("aria-label", p.id + " " + p.name));
   marker.on("click",() => choose(p,true));
@@ -231,8 +242,10 @@ function makeDetails(p) {
   const info = el("dl");
   const stops = dayStops() || routePlaces[p.route];
   const index = stops.indexOf(p);
-  const transfer = activeDay === null ? p.transit : days[activeDay].stops[index][1];
-  const rows = [
+  const transfer = index < 0 || activeDay === null ? p.transit : days[activeDay].stops[index][1];
+  const rows = p.after ? [
+    ["顺路时段",p.best],["推荐点单",p.order],["价格参考",p.budget],["门店地址",p.address],["营业时间",p.hours]
+  ] : [
     ["最佳时间",p.best],["开放与关闭",p.hours],["成人门票",p.ticket],["预约",p.booking],
     ["预约入口",p.channel],[index === 0 ? "起点交通" : "从上一站",transfer]
   ];
@@ -247,10 +260,14 @@ function makeDetails(p) {
     wrapper.append(reference);
   }
   const actions = el("div","","actions");
-  actions.append(outLink("开放与票务资料 ↗",p.source));
+  if (p.after) {
+    actions.append(outLink(p.list_name + " ↗",p.source),outLink("高德门店 ↗",p.amap));
+    if (p.details) actions.append(outLink("营业与点单资料 ↗",p.details));
+    actions.append(outLink("从附近景点查交通 ↗",directions(endpoint(placesById.get(p.after)),endpoint(p))));
+  } else actions.append(outLink("开放与票务资料 ↗",p.source));
   actions.append(outLink("百度地点 ↗",baidu("place/search",{query:p.query})));
   if (index > 0) actions.append(outLink("从上一站查公交 ↗",directions(endpoint(stops[index-1]),endpoint(p))));
-  if (index < stops.length - 1) actions.append(outLink("去下一站查公交 ↗",directions(endpoint(p),endpoint(stops[index+1]))));
+  if (index >= 0 && index < stops.length - 1) actions.append(outLink("去下一站查公交 ↗",directions(endpoint(p),endpoint(stops[index+1]))));
   if (currentPosition) actions.append(outLink("从我的位置查公交 ↗",directions("latlng:" + currentPosition.join(",") + "|name:我的位置",endpoint(p))));
   wrapper.append(actions);
   const form = el("form","","transit-form");
@@ -336,14 +353,15 @@ days.forEach((day,index) => {
 function render() {
   const keyword = get("query").value.trim().toLowerCase();
   const planned = dayStops();
-  const visible = (planned || places).filter(p => (!activeRoute || p.route === activeRoute) &&
-    (!keyword || [p.id,p.name,p.query,p.reason,p.kind].some(value=>value.toLowerCase().includes(keyword))));
+  const visible = withDining(planned || places).filter(p => (!activeRoute || p.route === activeRoute) &&
+    (!keyword || [p.id,p.name,p.query,p.reason,p.kind,p.order,p.address].some(value=>value?.toLowerCase().includes(keyword))));
   for (const button of nav.children) button.setAttribute("aria-pressed",String(activeDay === null && button.dataset.route === activeRoute));
   Array.from(dayNav.children).forEach((button,index) => button.setAttribute("aria-pressed",String(activeDay === index)));
   const notes = get("route-notes");
   if (planned) {
     const day = days[activeDay];
-    notes.replaceChildren(el("strong","第 " + (activeDay+1) + " 天 · " + day.name),el("p",day.summary));
+    notes.replaceChildren(el("strong","第 " + (activeDay+1) + " 天 · " + day.name),el("p",
+      day.summary + (get("show-dining").checked ? " 标有「餐」的是顺路选项，按饭点任选。" : "")));
   } else if (activeRoute) {
     const r = routes[activeRoute];
     notes.replaceChildren(el("strong",activeRoute + " · " + r.name),el("p",r.summary + "。"+r.transit));
@@ -380,14 +398,14 @@ function render() {
     section.style.setProperty("--key",color);
     section.append(el("h2",heading));
     for (const p of found) {
-      const card = el("article","","card");
-      card.style.setProperty("--key",routes[p.route].color);
+      const card = el("article","",p.after ? "card dining-card" : "card");
+      card.style.setProperty("--key",colorFor(p));
       const button = el("button","","card-select");
       button.type = "button";
       button.setAttribute("aria-expanded","false");
       const main = el("span","","card-main");
-      main.append(el("span",p.name,"card-title"),el("span",p.reason + " · " + p.best,"card-meta"));
-      button.append(el("span",planned ? p.id : p.id.slice(1),"number"),main,el("span","+","toggle"));
+      main.append(el("span",p.name,"card-title"),el("span",(p.after ? p.best + " · " + p.list_name : p.reason + " · " + p.best),"card-meta"));
+      button.append(el("span",p.after ? "餐" : planned ? p.id : p.id.slice(1),"number"),main,el("span","+","toggle"));
       card.append(button);
       button.addEventListener("click",()=>choose(p));
       section.append(card);
@@ -397,10 +415,14 @@ function render() {
     }
     list.append(section);
   }
-  get("result").textContent = visible.length ? "显示 " + visible.length + " 个地方 · 点地图或列表看详情" : "没有找到匹配的地方";
+  const meals = visible.filter(p=>p.after).length;
+  get("result").textContent = visible.length
+    ? "显示 " + (visible.length-meals) + " 个景点" + (meals ? " · " + meals + " 家可选餐馆" : "")
+    : "没有找到匹配的地方";
   focusMap(visible);
 }
 get("query").addEventListener("input",render);
+get("show-dining").addEventListener("change",render);
 const locate = get("locate");
 locate.addEventListener("click",() => {
   const status = get("status");

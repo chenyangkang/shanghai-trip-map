@@ -2,6 +2,8 @@
 
 用 Python 生成的上海旅行地图，包含 53 个市区点位、五条地区路线和四天混搭精选。每个点位附游览理由、建议时段、开放及关闭时间、成人参考票价、预约要求及渠道。信息核对日期为 2026-11-29。
 
+「显示顺路餐馆」会在景点之间显示可选用餐处。每家附招牌菜、价格参考、高德门店与上榜或本地推荐来源。高德截图排名是当时显示的名次。
+
 ## 在本机使用
 
 在项目目录运行以下命令，随后用浏览器打开 `shanghai-map.html`。生成过程只用 Python 3.9 及以上版本的标准库。
@@ -23,4 +25,5 @@ python build_map.py
 - 底图道路、水系和公园来自 [OpenStreetMap](https://www.openstreetmap.org/copyright)，按 ODbL 提供。点位使用 WGS84，街区采用代表位置。
 - [places.tsv](places.tsv) 保存点位和游览信息，[sources.json](sources.json) 保存参考链接。现场和馆方公告优先。
 - [visitor-references.json](visitor-references.json) 收录补充实地游览建议和阅读链接。小红书原帖可能需要在 App 打开。
+- [dining.json](dining.json) 保存餐馆及其对应的路线点，门店和榜单链接可在点位内查看。
 - 互动地图使用 [Leaflet](https://leafletjs.com/)。百度交通使用 [百度地图调起 API](https://lbsyun.baidu.com/docs/webapi?title=mapadjustment%2Furi%2Fweb)。定位由浏览器处理，选择「从我的位置查公交」时会把起点坐标传给百度地图。
