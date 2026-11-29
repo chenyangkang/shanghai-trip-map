@@ -1,0 +1,23 @@
+{
+  "外滩观景平台": {
+    "tip": "南京东路口人多时，可以沿江往南边走边找开阔处。主要看对岸陆家嘴和晚霞。亮灯时间随季节和活动调整，以当日公告为准。",
+    "links": [
+      ["黄浦观霞点位", "https://www.jfdaily.com/sgh/detail?id=4061430"],
+      ["小红书｜国庆去外滩的边边（可能需 App）", "https://www.xiaohongshu.com/explore/6ac24787000000001b022338"]
+    ]
+  },
+  "武康路": {
+    "tip": "从武康大楼沿武康路北行，再拐进安福路。两条街可以连走，沿途留意弄口和洋房外观。",
+    "links": [
+      ["上海市政府街区介绍", "https://www.shanghai.gov.cn/citywalk/20260625/3492b1b945c146fc96c4585d7b04f00d.html"],
+      ["小红书｜武康路到安福路（可能需 App）", "https://www.xiaohongshu.com/explore/6ab6a858000000001500c370"]
+    ]
+  },
+  "上海博物馆东馆": {
+    "tip": "馆内楼层多，可以先选青铜、陶瓷两个专题，再按当日开放情况加看感兴趣的展厅。",
+    "links": [
+      ["馆方东馆参观指南", "https://www.shanghaimuseum.cn/mu/frontend/pg/service/visit-east"],
+      ["小红书｜沪上漫游·上博东馆（可能需 App）", "https://www.xiaohongshu.com/explore/6acf7bf90000000015007264"]
+    ]
+  }
+}

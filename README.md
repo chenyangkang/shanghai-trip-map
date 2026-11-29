@@ -22,4 +22,5 @@ python build_map.py
 
 - 底图道路、水系和公园来自 [OpenStreetMap](https://www.openstreetmap.org/copyright)，按 ODbL 提供。点位使用 WGS84，街区采用代表位置。
 - [places.tsv](places.tsv) 保存点位和游览信息，[sources.json](sources.json) 保存参考链接。现场和馆方公告优先。
+- [visitor-references.json](visitor-references.json) 收录补充实地游览建议和阅读链接。小红书原帖可能需要在 App 打开。
 - 互动地图使用 [Leaflet](https://leafletjs.com/)。百度交通使用 [百度地图调起 API](https://lbsyun.baidu.com/docs/webapi?title=mapadjustment%2Furi%2Fweb)。定位由浏览器处理，选择「从我的位置查公交」时会把起点坐标传给百度地图。
