@@ -1,14 +1,14 @@
 [
   {
     "id": "F01",
-    "after": "A06",
+    "after": "A07",
     "name": "沪西老弄堂面馆（广东路店）",
     "coord": [
       31.23468,
       121.47749
     ],
     "address": "黄浦区广东路500号世界贸易大厦1楼",
-    "best": "豫园后吃午饭",
+    "best": "九曲桥后吃午饭",
     "order": "蛤蜊猪肝拌面、炸猪排",
     "budget": "高德截图参考¥44/人",
     "hours": "通常有午晚市，下午营业时间在不同平台上有差异",
@@ -16,7 +16,7 @@
     "source": "https://www.amap.com/ranking/shanghai/food",
     "details": "https://gs.ctrip.com/html5/you/foods/fooddetail/2/78133922.html",
     "amap": "https://www.amap.com/place/B0FFKXLHMM",
-    "note": "豫园逛完向西北走，吃完再往南京东路。正餐高峰可能排队。"
+    "note": "逛完九曲桥向西北走，吃完接人民广场或南京路。正餐高峰可能排队。"
   },
   {
     "id": "F02",

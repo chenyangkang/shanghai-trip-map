@@ -57,6 +57,7 @@ section.route-list{margin:8px 0 14px}
 .card-main{min-width:0}
 .card-title{display:block;font-weight:700;font-size:14px;overflow-wrap:anywhere}
 .priority{display:inline-block;margin-left:6px;color:#4a6156;font-size:11px;font-weight:600}
+.closed-label{display:inline-block;margin-left:6px;color:#8a3e2b;font-size:11px;font-weight:600}
 .card-meta{display:block;font-size:12px;color:var(--muted)}
 .toggle{color:var(--key);font-size:17px;line-height:1}
 .details{border-top:1px solid var(--line);padding:8px 10px 11px;font-size:13px}
@@ -470,8 +471,11 @@ function render() {
       button.setAttribute("aria-expanded","false");
       const main = el("span","","card-main");
       const title = el("span",p.name,"card-title");
+      const closed = planned && days[activeDay].closed_stops?.includes(p.id);
       if (planned && days[activeDay].highlights.includes(p.id)) title.append(el("span","重点","priority"));
-      main.append(title,el("span",(p.after ? p.best + " · " + p.list_name : p.reason + " · " + p.best),"card-meta"));
+      if (closed) title.append(el("span","当天闭馆","closed-label"));
+      const subtitle = p.after ? p.best + " · " + p.list_name : p.reason + (closed ? "" : " · " + p.best);
+      main.append(title,el("span",subtitle,"card-meta"));
       button.append(el("span",stopLabel(p),"number"),main,el("span","+","toggle"));
       card.append(button);
       button.addEventListener("click",()=>choose(p));
