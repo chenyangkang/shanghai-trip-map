@@ -152,8 +152,21 @@ def build(output):
         if not set(day.get("closed_stops", [])).issubset(stop_ids):
             raise ValueError(f'闭馆提示不在当天路线中：{day["name"]}')
         daily_ids.extend(stop_ids)
-    if sorted(daily_ids + list(MAP_ONLY)) != sorted(places_by_id):
-        raise ValueError("每日路线和仅在总图显示的点须覆盖全部景点，各出现一次")
+    walks = json.loads((ROOT / "walks.json").read_text(encoding="utf-8"))
+    if len(walks) != len(DAYS):
+        raise ValueError("每一天须有对应的逛街支线")
+    walk_ids = set()
+    for day_walks in walks:
+        for walk in day_walks:
+            ids = [stop_id for stop_id, _ in walk["stops"]]
+            if len(ids) != len(set(ids)) or any(i not in places_by_id or i in MAP_ONLY for i in ids):
+                raise ValueError(f'支线包含重复或无法安排的点：{walk["name"]}')
+            walk_ids.update(ids)
+    walk_only = walk_ids.difference(daily_ids)
+    if sorted(daily_ids + list(MAP_ONLY | walk_only)) != sorted(places_by_id):
+        raise ValueError("所有景点须纳入主线、支线或单独保留在地图上")
+    for stop_id in walk_only:
+        places_by_id[stop_id]["walk_only"] = True
     dining = json.loads((ROOT / "dining.json").read_text(encoding="utf-8"))
     for restaurant in dining:
         restaurant["route"] = places_by_id[restaurant["after"]]["route"]
@@ -174,7 +187,7 @@ def build(output):
         "LEAFLET_JS": (ROOT / "vendor/leaflet.min.js").read_text(encoding="utf-8"),
         "MAP_DATA": script_json({
             "routes": ROUTES,
-            "days": DAYS,
+            "days": [{**day, "walks": day_walks} for day, day_walks in zip(DAYS, walks)],
             "evenings": evenings,
             "places": places,
             "dining": dining,
