@@ -42,9 +42,6 @@ nav button[aria-pressed=true] .route-key{color:#ddede6}
 .day-notice{margin-top:6px;color:#704517}
 #evening-plan{padding:9px 19px;background:#f1edf4;border-bottom:1px solid var(--line)}
 #evening-plan summary{cursor:pointer;font-size:14px;color:#493558;font-weight:700}
-#walk-options{padding:9px 19px;background:#f4eee6;border-bottom:1px solid var(--line)}
-#walk-options summary{cursor:pointer;font-size:14px;color:#694116;font-weight:700}
-#walk-options nav{margin-top:7px}
 .evening-body{margin:7px 0 1px;font-size:13px}
 .evening-body p{margin:5px 0}
 .evening-duration{font-size:12px;color:#604e69}
@@ -98,7 +95,7 @@ dd{margin:0;overflow-wrap:anywhere}
  aside{grid-row:2;border-top:1px solid var(--line);border-right:0;scrollbar-gutter:auto}
  #map-wrap{grid-row:1;grid-column:1}
  .controls{padding:10px 12px}.controls nav{margin-top:7px}
- #list,#route-notes,#evening-plan,#walk-options,#result,.disclosure{padding-left:12px;padding-right:12px}
+ #list,#route-notes,#evening-plan,#result,.disclosure{padding-left:12px;padding-right:12px}
  #legend{bottom:20px;left:7px;font-size:10px;padding:3px 6px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -119,7 +116,6 @@ dd{margin:0;overflow-wrap:anywhere}
       <label class="dining-switch"><input type="checkbox" id="show-dining" checked>显示顺路餐馆</label>
     </div>
     <div id="route-notes"></div>
-    <details id="walk-options" hidden></details>
     <details id="evening-plan" hidden></details>
     <div id="result" aria-live="polite"></div>
     <div id="list"></div>
@@ -142,7 +138,6 @@ const colorFor = p => p.visited ? "#626a65" : p.after ? "#98413f" : routes[p.rou
 let selected = null;
 let activeRoute = "";
 let activeDay = null;
-let activeWalk = null;
 let currentPosition = null;
 let userLayer = null;
 const markers = new Map();
@@ -218,18 +213,13 @@ function segment(previous,p) {
     shoreBends[p.id + ":" + previous.id]?.slice().reverse() || [];
   return [previous.coord,...bends,p.coord];
 }
-function currentPlan() {
-  if (activeDay === null) return null;
-  const day = days[activeDay];
-  return activeWalk === null ? day : day.walks[activeWalk];
-}
 function dayStops() {
-  return currentPlan()?.stops.map(([id]) => placesById.get(id)) ?? null;
+  return activeDay === null ? null : days[activeDay].stops.map(([id]) => placesById.get(id));
 }
 function stopLabel(p) {
   if (p.after) return "餐";
   if (p.visited) return "✓";
-  if (activeDay !== null) return String(currentPlan().stops.findIndex(([id]) => id === p.id) + 1);
+  if (activeDay !== null) return String(days[activeDay].stops.findIndex(([id]) => id === p.id) + 1);
   return p.id.slice(1);
 }
 function withDining(stops) {
@@ -240,7 +230,7 @@ function withDining(stops) {
 
 for (const [key, allStops] of Object.entries(routePlaces)) {
   lineLayers[key] = L.layerGroup().addTo(map);
-  const stops = allStops.filter(p => !p.visited && !p.walk_only);
+  const stops = allStops.filter(p => !p.visited);
   stops.slice(1).forEach((p,i) => {
     const previous = stops[i];
     const byTrain = /号线/.test(p.transit);
@@ -271,27 +261,6 @@ function focusMap(options) {
   else map.fitBounds(L.latLngBounds(options.map(p=>p.coord)).pad(.10),{padding:[22,22],maxZoom:15.7,animate:false});
 }
 const eveningPanel = get("evening-plan");
-const walkPanel = get("walk-options");
-function renderWalkOptions(keyword) {
-  walkPanel.hidden = activeDay === null || Boolean(keyword);
-  if (walkPanel.hidden) return;
-  const options = days[activeDay].walks;
-  const choices = el("nav");
-  choices.setAttribute("aria-label","选择当天逛街支线");
-  [null,...options.map((_,i)=>i)].forEach(index => {
-    const button = el("button",index === null ? "当天主线" : options[index].name);
-    button.type = "button";
-    button.setAttribute("aria-pressed",String(index === activeWalk));
-    button.addEventListener("click",() => {
-      activeWalk = index;
-      selected = null;
-      render();
-      walkPanel.querySelector('button[aria-pressed="true"]')?.focus({preventScroll:true});
-    });
-    choices.append(button);
-  });
-  walkPanel.replaceChildren(el("summary","逛街与拍照支线 · " + options.length + " 条"),choices);
-}
 function renderEveningPins() {
   eveningPins.clearLayers();
   if (activeDay === null || eveningPanel.hidden || !eveningPanel.open) return;
@@ -309,7 +278,7 @@ function renderEveningPins() {
   }
 }
 function renderEvening(keyword) {
-  eveningPanel.hidden = activeDay === null || activeWalk !== null || Boolean(keyword);
+  eveningPanel.hidden = activeDay === null || Boolean(keyword);
   if (eveningPanel.hidden) {
     eveningPanel.open = false;
     renderEveningPins();
@@ -334,9 +303,9 @@ function makeDetails(p) {
   const wrapper = el("div","","details");
   wrapper.id = "details-" + p.id;
   const info = el("dl");
-  const stops = dayStops() || routePlaces[p.route].filter(stop => !stop.walk_only);
+  const stops = dayStops() || routePlaces[p.route];
   const index = stops.indexOf(p);
-  const transfer = index < 0 || activeDay === null ? p.transit : currentPlan().stops[index][1];
+  const transfer = index < 0 || activeDay === null ? p.transit : days[activeDay].stops[index][1];
   const rows = p.after ? [
     ["顺路时段",p.best],["推荐点单",p.order],["价格参考",p.budget],["门店地址",p.address],["营业时间",p.hours]
   ] : [
@@ -424,8 +393,6 @@ for (const [key,label] of [
   item.append(document.createTextNode(label));
   item.addEventListener("click",() => {
     activeDay = null;
-    activeWalk = null;
-    walkPanel.open = false;
     activeRoute = key;
     get("query").value = "";
     selected = null;
@@ -441,8 +408,6 @@ days.forEach((day,index) => {
   item.addEventListener("click",() => {
     activeRoute = "";
     activeDay = activeDay === index ? null : index;
-    activeWalk = null;
-    walkPanel.open = false;
     get("query").value = "";
     selected = null;
     render();
@@ -451,26 +416,25 @@ days.forEach((day,index) => {
 });
 function render() {
   const keyword = get("query").value.trim().toLowerCase();
-  const plan = currentPlan();
   const planned = dayStops();
   const visible = withDining(planned || places).filter(p => (!activeRoute || p.route === activeRoute) &&
-    (!keyword || [p.id,p.name,p.query,p.reason,p.kind,p.order,p.address,p.note].some(value=>value?.toLowerCase().includes(keyword))));
+    (!keyword || [p.id,p.name,p.query,p.reason,p.kind,p.order,p.address].some(value=>value?.toLowerCase().includes(keyword))));
   for (const button of nav.children) button.setAttribute("aria-pressed",String(activeDay === null && button.dataset.route === activeRoute));
   Array.from(dayNav.children).forEach((button,index) => button.setAttribute("aria-pressed",String(activeDay === index)));
   const notes = get("route-notes");
   if (planned) {
+    const day = days[activeDay];
     const evening = evenings[activeDay];
-    const label = activeWalk === null ? "第 " + (activeDay+1) + " 天" : plan.name;
-    notes.replaceChildren(el("strong",evening.date + " · " + label),el("p",
-      plan.summary + (activeWalk === null ? " 「重点」可优先选，其余站按兴趣取舍。" : "") +
+    notes.replaceChildren(el("strong",evening.date + " · 第 " + (activeDay+1) + " 天"),el("p",
+      day.summary + " 「重点」可优先选，其余站按兴趣取舍。" +
       (get("show-dining").checked ? " 标有「餐」的是顺路餐馆。" : "")));
-    if (activeWalk === null && evening.notice) notes.append(el("p",evening.notice,"day-notice"));
+    if (evening.notice) notes.append(el("p",evening.notice,"day-notice"));
   } else if (activeRoute) {
     const r = routes[activeRoute];
     notes.replaceChildren(el("strong",activeRoute + " · " + r.name),el("p",r.summary + "。"+r.transit));
   } else {
     notes.replaceChildren(el("strong","11 月 30 日至 12 月 3 日 · 行程已更新"),
-      el("p","灰色勾号表示已去过。打开任意一天可看主线、逛街与拍照支线，以及晚上安排。"));
+      el("p","灰色勾号表示已去过。打开任意一天可看剩下的景点、顺路餐馆和晚上安排。"));
   }
   const list = get("list");
   list.replaceChildren();
@@ -485,7 +449,7 @@ function render() {
   dayLines.clearLayers();
   if (planned && !keyword) planned.slice(1).forEach((p,i) => {
     const previous = planned[i];
-    const transfer = plan.stops[i+1][1];
+    const transfer = days[activeDay].stops[i+1][1];
     dayLines.addLayer(L.polyline(segment(previous,p),{
       renderer:overlay,color:routes[p.route].color,opacity:.9,weight:3.5,
       dashArray:/号线/.test(transfer) ? "6 6" : undefined,interactive:false
@@ -493,7 +457,7 @@ function render() {
   });
   if (selected && !visible.includes(selected)) selected = null;
   const sections = planned
-    ? [[visible,activeWalk === null ? "当天游览顺序" : "支线游览顺序","#4a6156"]]
+    ? [[visible,"当天游览顺序","#4a6156"]]
     : Object.entries(routes).map(([key,r]) => [visible.filter(p=>p.route===key),key + " · " + r.name,r.color]);
   for (const [found,heading,color] of sections) {
     if (!found.length) continue;
@@ -508,11 +472,10 @@ function render() {
       button.setAttribute("aria-expanded","false");
       const main = el("span","","card-main");
       const title = el("span",p.name,"card-title");
-      const closed = plan?.closed_stops?.includes(p.id);
-      if (plan?.highlights?.includes(p.id)) title.append(el("span","重点","priority"));
+      const closed = planned && days[activeDay].closed_stops?.includes(p.id);
+      if (planned && days[activeDay].highlights.includes(p.id)) title.append(el("span","重点","priority"));
       if (closed) title.append(el("span","当天闭馆","closed-label"));
       if (p.visited) title.append(el("span","已去过","visited-label"));
-      if (!planned && p.walk_only) title.append(el("span","逛街支线","priority"));
       const subtitle = p.after ? p.best + " · " + p.list_name : p.reason + (closed ? "" : " · " + p.best);
       main.append(title,el("span",subtitle,"card-meta"));
       button.append(el("span",stopLabel(p),"number"),main,el("span","+","toggle"));
@@ -532,7 +495,6 @@ function render() {
       (meals ? " · " + meals + " 家可选餐馆" : "")
     : "没有找到匹配的地方";
   focusMap(visible);
-  renderWalkOptions(keyword);
   renderEvening(keyword);
 }
 get("query").addEventListener("input",render);
