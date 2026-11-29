@@ -1,0 +1,25 @@
+# 上海四日地图
+
+用 Python 生成的上海旅行地图，包含 53 个市区点位、五条地区路线和四天混搭精选。每个点位附游览理由、建议时段、开放及关闭时间、成人参考票价、预约要求及渠道。信息核对日期为 2026-11-29。
+
+## 在本机使用
+
+在项目目录运行以下命令，随后用浏览器打开 `shanghai-map.html`。生成过程只用 Python 3.9 及以上版本的标准库。
+
+```bash
+python build_map.py
+```
+
+地图底图、标注和票务文字支持离线浏览。打开预约网页或在百度地图查询公交、地铁需要联网。定位需要浏览器许可。若浏览器限制本地文件的定位权限，可在项目目录运行 `python -m http.server 3000`，使用 `http://localhost:3000/shanghai-map.html`，也可直接在景点卡片里输入起点。
+
+## GitHub Actions
+
+推送代码或提交 PR 后，**Build Shanghai trip map** 会生成并上传 `shanghai-trip-map` 产物。在 GitHub 仓库的 **Actions** → 对应构建 → **Artifacts** 下载并解压后，即可打开 `index.html`。
+
+如需上线，先在仓库 **Settings → Pages → Source** 选择 **GitHub Actions**，随后在默认分支手动运行 **Build Shanghai trip map** 并勾选发布。仓库的 GitHub Pages 使用资格和访问范围取决于 GitHub 方案和仓库设置。
+
+## 数据来源
+
+- 底图道路、水系和公园来自 [OpenStreetMap](https://www.openstreetmap.org/copyright)，按 ODbL 提供。点位使用 WGS84，街区采用代表位置。
+- [places.tsv](places.tsv) 保存点位和游览信息，[sources.json](sources.json) 保存参考链接。现场和馆方公告优先。
+- 互动地图使用 [Leaflet](https://leafletjs.com/)。百度交通使用 [百度地图调起 API](https://lbsyun.baidu.com/docs/webapi?title=mapadjustment%2Furi%2Fweb)。定位由浏览器处理，选择「从我的位置查公交」时会把起点坐标传给百度地图。

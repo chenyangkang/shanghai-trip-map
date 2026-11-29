@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>上海四日地图 · 53 个地方</title>
+<style>@@LEAFLET_CSS@@</style>
+<style>
+:root{color-scheme:light;--paper:#f9f7f0;--ink:#1c2b2a;--muted:#526461;--line:#dce1d6;--deep:#1c3734;--white:#fffefa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}
+button,input{font:inherit;color:inherit}
+button,a,input{touch-action:manipulation}
+button{cursor:pointer}
+a{color:#155957;text-underline-offset:3px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #147672;outline-offset:3px}
+header{background:var(--deep);color:var(--white);display:flex;justify-content:space-between;align-items:center;gap:14px;padding:17px 26px}
+h1,h2,h3,p{margin:0}
+h1{font-size:27px;letter-spacing:.04em}
+header p{color:#cddbd2;font-size:13px;margin-top:2px}
+header button{border:1px solid #86aba0;background:#294c48;color:#fff;border-radius:7px;padding:8px 13px;white-space:nowrap}
+header button:disabled{opacity:.65;cursor:wait}
+#status{color:#f9f7f0;background:#355951;padding:6px 18px;font-size:13px}
+#status:empty{display:none}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(350px,415px) minmax(0,1fr)}
+aside{min-width:0;overflow:auto;overscroll-behavior:contain;border-right:1px solid var(--line);scrollbar-gutter:stable}
+.controls{padding:16px 19px 12px;border-bottom:1px solid var(--line)}
+#query{display:block;width:100%;background:var(--white);border:1px solid #aebbb1;border-radius:7px;padding:8px 10px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+nav button,.chip{border:1px solid var(--line);background:var(--white);padding:5px 9px;border-radius:6px;font-size:13px}
+#routes button{padding-inline:7px}
+nav button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+#days{margin-top:7px}
+.route-key{display:inline-block;color:var(--key);font-weight:800;margin-right:3px}
+nav button[aria-pressed=true] .route-key{color:#ddede6}
+#route-notes{padding:13px 19px;background:#edf1e9;border-bottom:1px solid var(--line);font-size:13px;color:#344e49}
+#route-notes strong{display:block;font-size:15px;color:var(--ink);margin-bottom:3px}
+#route-notes a{margin-top:5px;display:inline-block}
+#result{font-size:12px;color:var(--muted);padding:8px 19px 3px}
+#list{padding:0 13px 12px 19px}
+section.route-list{margin:8px 0 14px}
+.route-list h2{margin:6px 0;font-size:15px;border-left:4px solid var(--key);padding-left:9px}
+.card{margin:4px 0;border:1px solid var(--line);background:var(--white);border-radius:7px}
+.card.active{border-color:var(--key);box-shadow:0 1px 6px #24352b15}
+.card-select{width:100%;display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;text-align:left;gap:7px;padding:8px;border:0;border-radius:7px;background:transparent}
+.number{display:inline-grid;place-items:center;color:#fff;background:var(--key);font-size:13px;font-weight:700;width:28px;height:26px;border-radius:5px;font-variant-numeric:tabular-nums}
+.card-main{min-width:0}
+.card-title{display:block;font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.card-meta{display:block;font-size:12px;color:var(--muted)}
+.toggle{color:var(--key);font-size:17px;line-height:1}
+.details{border-top:1px solid var(--line);padding:8px 10px 11px;font-size:13px}
+dl{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:4px 6px;margin:0 0 8px}
+dt{color:var(--muted);font-size:12px}
+dd{margin:0;overflow-wrap:anywhere}
+.note{background:#f9ecd6;padding:5px 8px;border-radius:5px;margin:7px 0;color:#614014}
+.actions{display:flex;gap:8px 13px;flex-wrap:wrap;align-items:center}
+.transit-form{display:flex;gap:6px;margin-top:8px}
+.transit-form input{min-width:0;flex:1;padding:5px 7px;border:1px solid #acbbb0;border-radius:5px}
+.transit-form button{white-space:nowrap}
+.disclosure{font-size:12px;color:var(--muted);padding:0 19px 18px}
+#map-wrap{position:relative;min-width:0;min-height:0}
+#map{height:100%;width:100%;background:#efeee7}
+#legend{position:absolute;z-index:500;left:12px;bottom:28px;background:#fffdf6eb;border:1px solid #c4d0c2;border-radius:6px;padding:6px 10px;color:#354e46;font-size:12px;pointer-events:none}
+#legend .sample{display:inline-block;vertical-align:middle;width:18px;border-top:2px dashed #456759;margin:0 4px 0 7px}
+#legend .sample:first-child{border-top-style:solid;margin-left:0}
+.marker-num{color:#fff;background:var(--key);border:2px solid #fff;box-shadow:0 1px 4px #23383275;border-radius:50%;font:700 11px/1 Arial,sans-serif;display:grid;place-items:center;width:24px;height:24px}
+.marker-num.active{scale:1.23;outline:2px solid var(--key)}
+.map-tip{font-weight:700}
+.map-label{font:700 13px/1.2 "Noto Sans CJK SC",sans-serif;color:#687d70;letter-spacing:.18em;text-shadow:0 0 4px #fff,0 0 4px #fff;white-space:nowrap;pointer-events:none}
+.map-label.water{color:#306d77}
+.user-dot{width:18px;height:18px;border-radius:50%;border:3px solid #fff;background:#1674dc;box-shadow:0 0 0 2px #1674dc}
+.leaflet-container .leaflet-control-attribution{background:#fffdf0da}
+@media(max-width:720px){
+ header{padding:10px 12px}
+ h1{font-size:20px}
+ header p{font-size:11px}
+ header button{padding:7px 9px;font-size:13px}
+ main{display:grid;grid-template-columns:1fr;grid-template-rows:minmax(195px,43%) minmax(0,1fr)}
+ aside{grid-row:2;border-top:1px solid var(--line);border-right:0;scrollbar-gutter:auto}
+ #map-wrap{grid-row:1;grid-column:1}
+ .controls{padding:10px 12px}.controls nav{margin-top:7px}
+ #list,#route-notes,#result,.disclosure{padding-left:12px;padding-right:12px}
+ #legend{bottom:20px;left:7px;font-size:10px;padding:3px 6px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>上海四日地图</h1><p>@@PLACE_COUNT@@ 个地方 · 5 条路线</p></div>
+  <button id="locate" type="button">◎ 定位我</button>
+</header>
+<div id="status" role="status"></div>
+<main>
+  <aside aria-label="路线与景点">
+    <div class="controls">
+      <input id="query" type="search" placeholder="搜景点、街区或场馆" aria-label="搜索景点">
+      <nav id="routes" aria-label="选择路线"></nav>
+      <nav id="days" aria-label="四天混搭精选"></nav>
+    </div>
+    <div id="route-notes"></div>
+    <div id="result" aria-live="polite"></div>
+    <div id="list"></div>
+    <p class="disclosure">开放及票务核对于 2026-11-29。票价为常规成人参考，节假日与展览变动请看各点链接。地图点位可离线查看，百度和预约网页需要联网。</p>
+  </aside>
+  <div id="map-wrap">
+    <div id="map" aria-label="上海景点和路线地图"></div>
+    <div id="legend"><span class="sample"></span>步行串联<span class="sample"></span>建议搭车／轮渡 · 连线示意</div>
+  </div>
+</main>
+<script>@@LEAFLET_JS@@</script>
+<script id="map-data" type="application/json">@@MAP_DATA@@</script>
+<script>
+"use strict";
+const {routes, days, places, basemap} = JSON.parse(document.getElementById("map-data").textContent);
+const get = id => document.getElementById(id);
+const routePlaces = Object.fromEntries(Object.keys(routes).map(key => [key, places.filter(p => p.route === key)]));
+const placesById = new Map(places.map(p => [p.id,p]));
+let selected = null;
+let activeRoute = "";
+let activeDay = null;
+let currentPosition = null;
+let userLayer = null;
+const markers = new Map();
+const cards = new Map();
+const lineLayers = {};
+const map = L.map("map", {preferCanvas:true, minZoom:11, maxZoom:18, zoomSnap:.25}).setView([31.222,121.478],12);
+map.attributionControl.setPrefix(false);
+map.attributionControl.addAttribution('© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>');
+L.control.scale({imperial:false}).addTo(map);
+const base = L.canvas({padding:.25});
+const shape = {renderer:base, interactive:false};
+for (const park of basemap.parks) {
+  L.polygon(park, {...shape, stroke:false, fillColor:"#d4e3ce", fillOpacity:1}).addTo(map);
+}
+for (const ring of basemap.water) {
+  L.polygon(ring, {...shape, stroke:false, fillColor:"#acd2da", fillOpacity:1}).addTo(map);
+}
+L.polyline(basemap.canals, {...shape, color:"#abd1db", weight:1.4}).addTo(map);
+const street = L.polyline(basemap.roads, {...shape, color:"#fffefa", opacity:.85, weight:1.2, smoothFactor:1.4}).addTo(map);
+const avenue = L.polyline(basemap.major, {...shape, color:"#fffdf5", weight:2.2, smoothFactor:1.2}).addTo(map);
+map.on("zoomend", () => {
+  street.setStyle({weight:map.getZoom() >= 15 ? 2.5 : 1.2});
+  avenue.setStyle({weight:map.getZoom() >= 15 ? 4 : 2.2});
+});
+[
+  ["黄浦江",31.2116,121.5001,true], ["苏州河",31.2460,121.4509,true],
+  ["静安",31.242,121.444], ["黄浦",31.212,121.484],
+  ["虹口",31.2606,121.4655], ["徐汇",31.192,121.416],
+  ["浦东",31.227,121.516]
+].forEach(([name,lat,lon,water]) => {
+  L.marker([lat,lon],{interactive:false, keyboard:false,zIndexOffset:-1000,icon:L.divIcon({
+    className:"map-label" + (water ? " water" : ""), html:name,iconSize:[70,18],iconAnchor:[29,8]
+  })}).addTo(map);
+});
+const overlay = L.canvas();
+const dayLines = L.layerGroup().addTo(map);
+const ferry = [[31.23466,121.48896], routePlaces.E.at(-1).coord];
+const shoreBends = {
+  "B05:B06": [[31.2462,121.4902],[31.2476,121.4931]],
+  "D08:D09": [[31.1731,121.4583],[31.1808,121.4574],[31.1837,121.4589],[31.18585,121.4611]]
+};
+L.polyline(ferry,{renderer:overlay,color:"#386c70",dashArray:"4 5",weight:2.4})
+  .bindTooltip("东金线轮渡 · 金陵东路 ↔ 东昌路").addTo(map);
+
+function el(tag, value="", className="") {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  if (className) node.className = className;
+  return node;
+}
+function outLink(label, href) {
+  const a = el("a", label);
+  a.href = href;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  return a;
+}
+function baidu(endpoint, params) {
+  const query = new URLSearchParams({region:"上海",output:"html",src:"webapp.openai.shanghaitrip",...params});
+  return "https://api.map.baidu.com/" + endpoint + "?" + query.toString();
+}
+function directions(origin, destination, mode="transit") {
+  return baidu("direction", {origin,destination,mode,coord_type:"wgs84"});
+}
+function endpoint(p) { return "latlng:" + p.coord.join(",") + "|name:" + p.query; }
+function segment(previous,p) {
+  return [previous.coord,...(shoreBends[previous.id + ":" + p.id] || []),p.coord];
+}
+function dayStops() {
+  return activeDay === null ? null : days[activeDay].stops.map(([id]) => placesById.get(id));
+}
+
+for (const [key, stops] of Object.entries(routePlaces)) {
+  lineLayers[key] = L.layerGroup().addTo(map);
+  stops.slice(1).forEach((p,i) => {
+    const previous = stops[i];
+    const byTrain = /号线/.test(p.transit);
+    const line = L.polyline(segment(previous,p),{
+      renderer:overlay,color:routes[key].color,opacity:.81,weight:3.1,dashArray:byTrain ? "6 6" : undefined
+    });
+    line.bindTooltip(previous.name + " → " + p.name);
+    line.on("click",() => choose(p,true));
+    lineLayers[key].addLayer(line);
+  });
+}
+function iconFor(p, active=false) {
+  const number = p.id.slice(1).replace(/^0/,"");
+  return L.divIcon({
+    className:"dot-shell", html:'<span class="marker-num' + (active ? ' active' : '') +
+      '" style="--key:' + routes[p.route].color + '">' + number + '</span>',iconSize:[24,24],iconAnchor:[12,12]
+  });
+}
+for (const p of places) {
+  const marker = L.marker(p.coord,{icon:iconFor(p),riseOnHover:true}).bindTooltip(p.id + " · " + p.name,{className:"map-tip",direction:"top",offset:[0,-11]});
+  marker.on("add", () => marker.getElement()?.setAttribute("aria-label", p.id + " " + p.name));
+  marker.on("click",() => choose(p,true));
+  markers.set(p.id,marker);
+}
+function focusMap(options) {
+  if (!options.length) return;
+  if (options.length === 1) map.setView(options[0].coord,15.8);
+  else map.fitBounds(L.latLngBounds(options.map(p=>p.coord)).pad(.10),{padding:[22,22],maxZoom:15.7,animate:false});
+}
+function makeDetails(p) {
+  const wrapper = el("div","","details");
+  wrapper.id = "details-" + p.id;
+  const info = el("dl");
+  const stops = dayStops() || routePlaces[p.route];
+  const index = stops.indexOf(p);
+  const transfer = activeDay === null ? p.transit : days[activeDay].stops[index][1];
+  const rows = [
+    ["最佳时间",p.best],["开放与关闭",p.hours],["成人门票",p.ticket],["预约",p.booking],
+    ["预约入口",p.channel],["从上一站",transfer]
+  ];
+  for (const [label,value] of rows) if (value) info.append(el("dt",label),el("dd",value));
+  wrapper.append(info);
+  if (p.note) wrapper.append(el("p",p.note,"note"));
+  const actions = el("div","","actions");
+  actions.append(outLink("开放与票务资料 ↗",p.source));
+  actions.append(outLink("百度地点 ↗",baidu("place/search",{query:p.query})));
+  if (index > 0) actions.append(outLink("从上一站查公交 ↗",directions(endpoint(stops[index-1]),endpoint(p))));
+  if (index < stops.length - 1) actions.append(outLink("去下一站查公交 ↗",directions(endpoint(p),endpoint(stops[index+1]))));
+  if (currentPosition) actions.append(outLink("从我的位置查公交 ↗",directions("latlng:" + currentPosition.join(",") + "|name:我的位置",endpoint(p))));
+  wrapper.append(actions);
+  const form = el("form","","transit-form");
+  form.target = "_blank";
+  const start = el("input");
+  start.name = "origin";
+  start.placeholder = "也可输入上海的起点";
+  start.required = true;
+  start.setAttribute("aria-label","交通查询起点");
+  const submit = el("button","查公交／地铁 ↗","chip");
+  submit.type = "submit";
+  form.append(start,submit);
+  form.addEventListener("submit",event => {
+    event.preventDefault();
+    if (start.value.trim()) window.open(directions(start.value.trim(),endpoint(p)),"_blank","noopener,noreferrer");
+  });
+  wrapper.append(form);
+  return wrapper;
+}
+function showCard(p, open) {
+  if (!p) return;
+  const marker = markers.get(p.id);
+  marker.setIcon(iconFor(p,open));
+  marker.setZIndexOffset(open ? 999 : 0);
+  const card = cards.get(p.id);
+  if (!card) return;
+  card.classList.toggle("active",open);
+  const button = card.querySelector("button");
+  button.setAttribute("aria-expanded",String(open));
+  button.querySelector(".toggle").textContent = open ? "−" : "+";
+  card.querySelector(".details")?.remove();
+  if (open) card.append(makeDetails(p));
+}
+function choose(p, fromMap=false) {
+  const former = selected;
+  selected = former === p && !fromMap ? null : p;
+  if (former) showCard(former,false);
+  if (!selected) return;
+  showCard(p,true);
+  if (fromMap) cards.get(p.id)?.scrollIntoView({block:"nearest"});
+  if (map.getZoom() < 15.1 || !map.getBounds().pad(-.10).contains(p.coord)) {
+    map.setView(p.coord,Math.max(map.getZoom(),15.1),{animate:false});
+  }
+  markers.get(p.id).openTooltip();
+}
+const nav = get("routes");
+for (const [key,label] of [
+  ["","全部"],["A","外滩"],["B","苏河"],["C","里弄"],["D","西岸"],["E","浦东"]
+]) {
+  const item = el("button");
+  item.type = "button";
+  item.dataset.route = key;
+  item.setAttribute("aria-label",key ? key + " " + routes[key].name : "全部路线");
+  if (key) {
+    const letter = el("span",key,"route-key");
+    letter.style.setProperty("--key",routes[key].color);
+    item.append(letter);
+  }
+  item.append(document.createTextNode(label));
+  item.addEventListener("click",() => {
+    activeDay = null;
+    activeRoute = key;
+    get("query").value = "";
+    selected = null;
+    render();
+  });
+  nav.append(item);
+}
+const dayNav = get("days");
+days.forEach((day,index) => {
+  const item = el("button","第 " + (index+1) + " 天");
+  item.type = "button";
+  item.setAttribute("aria-label","第 " + (index+1) + " 天 " + day.name);
+  item.addEventListener("click",() => {
+    activeRoute = "";
+    activeDay = activeDay === index ? null : index;
+    get("query").value = "";
+    selected = null;
+    render();
+  });
+  dayNav.append(item);
+});
+function render() {
+  const keyword = get("query").value.trim().toLowerCase();
+  const planned = dayStops();
+  const visible = (planned || places).filter(p => (!activeRoute || p.route === activeRoute) &&
+    (!keyword || [p.id,p.name,p.query,p.reason,p.kind].some(value=>value.toLowerCase().includes(keyword))));
+  for (const button of nav.children) button.setAttribute("aria-pressed",String(activeDay === null && button.dataset.route === activeRoute));
+  Array.from(dayNav.children).forEach((button,index) => button.setAttribute("aria-pressed",String(activeDay === index)));
+  const notes = get("route-notes");
+  if (planned) {
+    const day = days[activeDay];
+    notes.replaceChildren(el("strong","第 " + (activeDay+1) + " 天 · " + day.name),el("p",day.summary));
+  } else if (activeRoute) {
+    const r = routes[activeRoute];
+    notes.replaceChildren(el("strong",activeRoute + " · " + r.name),el("p",r.summary + "。"+r.transit));
+  } else {
+    notes.replaceChildren(el("strong","四天混搭"),el("p","点「第 1 天」到「第 4 天」看每天的建议顺序。A–E 五条区域路线保留全部点位，方便临时换站。"));
+    notes.append(outLink("查外滩到陆家嘴公交／地铁 ↗",directions(endpoint(routePlaces.A[4]),endpoint(routePlaces.E[5]))));
+  }
+  const list = get("list");
+  list.replaceChildren();
+  cards.clear();
+  for (const marker of markers.values()) map.removeLayer(marker);
+  for (const [key, line] of Object.entries(lineLayers)) {
+    if (!planned && !keyword && (!activeRoute || activeRoute === key)) line.addTo(map);
+    else map.removeLayer(line);
+  }
+  dayLines.clearLayers();
+  if (planned && !keyword) planned.slice(1).forEach((p,i) => {
+    const previous = planned[i];
+    const transfer = days[activeDay].stops[i+1][1];
+    const points = p.id === "E10" ? [previous.coord,ferry[0]] : segment(previous,p);
+    dayLines.addLayer(L.polyline(points,{
+      renderer:overlay,color:routes[p.route].color,opacity:.9,weight:3.5,
+      dashArray:/号线/.test(transfer) ? "6 6" : undefined,interactive:false
+    }));
+  });
+  if (selected && !visible.includes(selected)) selected = null;
+  const sections = planned
+    ? [[visible,"建议顺序","#4a6156"]]
+    : Object.entries(routes).map(([key,r]) => [visible.filter(p=>p.route===key),key + " · " + r.name,r.color]);
+  for (const [found,heading,color] of sections) {
+    if (!found.length) continue;
+    const section = el("section","","route-list");
+    section.style.setProperty("--key",color);
+    section.append(el("h2",heading));
+    for (const p of found) {
+      const card = el("article","","card");
+      card.style.setProperty("--key",routes[p.route].color);
+      const button = el("button","","card-select");
+      button.type = "button";
+      button.setAttribute("aria-expanded","false");
+      const main = el("span","","card-main");
+      main.append(el("span",p.name,"card-title"),el("span",p.reason + " · " + p.best,"card-meta"));
+      button.append(el("span",planned ? p.id : p.id.slice(1),"number"),main,el("span","+","toggle"));
+      card.append(button);
+      button.addEventListener("click",()=>choose(p));
+      section.append(card);
+      cards.set(p.id,card);
+      markers.get(p.id).setIcon(iconFor(p)).setZIndexOffset(0).addTo(map);
+      if (p === selected) showCard(p,true);
+    }
+    list.append(section);
+  }
+  get("result").textContent = visible.length ? "显示 " + visible.length + " 个地方 · 点地图或列表看详情" : "没有找到匹配的地方";
+  focusMap(visible);
+}
+get("query").addEventListener("input",render);
+const locate = get("locate");
+locate.addEventListener("click",() => {
+  const status = get("status");
+  if (!navigator.geolocation || !window.isSecureContext) {
+    status.textContent = "当前预览无法定位。请用浏览器打开 HTML，或在景点详情输入起点查公交。";
+    return;
+  }
+  locate.disabled = true;
+  status.textContent = "正在定位，请允许浏览器访问位置。";
+  navigator.geolocation.getCurrentPosition(({coords}) => {
+    currentPosition = [coords.latitude,coords.longitude];
+    if (userLayer) map.removeLayer(userLayer);
+    userLayer = L.marker(currentPosition,{icon:L.divIcon({className:"user-dot", iconSize:[18,18],iconAnchor:[9,9]}),
+      zIndexOffset:1500}).bindTooltip("我的位置").addTo(map);
+    const nearby = L.latLngBounds([[31.12,121.32],[31.34,121.65]]).contains(currentPosition);
+    if (nearby) map.setView(currentPosition,Math.max(14,map.getZoom()),{animate:false});
+    status.textContent = nearby ? "已定位。点开景点可从当前位置查公交。" : "已定位，当前位置在上海市中心图幅外。";
+    locate.disabled = false;
+    locate.textContent = "◎ 更新定位";
+    if (selected) showCard(selected,true);
+  }, error => {
+    status.textContent = error.code === 1 ? "定位权限未开启。可在景点详情输入起点查公交。" : "暂时取不到位置。可重试或在景点详情输入起点。";
+    locate.disabled = false;
+  },{enableHighAccuracy:false,timeout:10000,maximumAge:60000});
+});
+render();
+</script>
+</body>
+</html>
