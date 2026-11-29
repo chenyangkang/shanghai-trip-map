@@ -285,5 +285,23 @@
     "details": "",
     "amap": "https://www.amap.com/place/B00155FZ4Z",
     "note": "回浦东后再吃的另一选项，适合想吃辣；与浦电路山西面馆二选一。"
+  },
+  {
+    "id": "F16",
+    "after": "C15",
+    "name": "董记庐春面馆（愚园路店）",
+    "coord": [31.22195, 121.42936],
+    "coord_approx": true,
+    "query": "董记庐春面馆 愚园路781号",
+    "address": "长宁区愚园路781号",
+    "best": "愚园路段补一顿简餐",
+    "order": "雪菜肉丝面、狮子头饭",
+    "budget": "参考约¥32/人",
+    "hours": "建议午后去，营业时间看当天门店",
+    "list_name": "长宁区街区指南推荐",
+    "source": "https://www.shcn.gov.cn/col6991/20251009/1299696.html",
+    "details": "https://gs.ctrip.com/html5/you/foods/Shanghai2/15493702.html",
+    "amap": "https://www.amap.com/search?query=%E8%91%A3%E8%AE%B0%E5%BA%90%E6%98%A5%E9%9D%A2%E9%A6%86%20%E6%84%9A%E5%9B%AD%E8%B7%AF781%E5%8F%B7&city=310000",
+    "note": "在江苏路站东侧，想吃本地面再沿愚园路走几分钟，吃完可回江苏路站。"
   }
 ]
