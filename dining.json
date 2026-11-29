@@ -133,6 +133,27 @@
     "note": "适合两三个人点菜分着吃。想吃得简单可选附近的味香斋。"
   },
   {
+    "id": "F15",
+    "after": "C12",
+    "name": "帅帅精致家常味（长乐路店）",
+    "coord": [
+      31.22256,
+      121.45707
+    ],
+    "coord_approx": true,
+    "query": "帅帅精致家常味 长乐路175-4号",
+    "address": "黄浦区长乐路175-4号（新锦江大酒店旁）",
+    "best": "张园后吃本帮晚饭",
+    "order": "招牌红烧肉、响油鳝丝、酸汤小黄鱼",
+    "budget": "高德截图参考¥196/人",
+    "hours": "参考11:30–14:00、16:30–21:00，营业与订位以店家确认为准",
+    "list_name": "高德扫街榜截图 Top 28",
+    "source": "https://www.amap.com/ranking/shanghai/food/310101",
+    "details": "https://gs.ctrip.com/html5/you/foods/fooddetail/120001/25040332.html",
+    "amap": "https://www.amap.com/search?query=%E5%B8%85%E5%B8%85%E7%B2%BE%E8%87%B4%E5%AE%B6%E5%B8%B8%E5%91%B3+%E9%95%BF%E4%B9%90%E8%B7%AF175-4%E5%8F%B7&city=310000",
+    "note": "小店席位紧，建议提前致电 021-63871777 问订位。地图标在门牌附近，导航请按地址。"
+  },
+  {
     "id": "F08",
     "after": "C12",
     "name": "兰心餐厅（进贤路店）",

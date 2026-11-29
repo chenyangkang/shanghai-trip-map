@@ -50,6 +50,7 @@ section.route-list{margin:8px 0 14px}
 .number{display:inline-grid;place-items:center;color:#fff;background:var(--key);font-size:13px;font-weight:700;width:28px;height:26px;border-radius:5px;font-variant-numeric:tabular-nums}
 .card-main{min-width:0}
 .card-title{display:block;font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.priority{display:inline-block;margin-left:6px;color:#4a6156;font-size:11px;font-weight:600}
 .card-meta{display:block;font-size:12px;color:var(--muted)}
 .toggle{color:var(--key);font-size:17px;line-height:1}
 .details{border-top:1px solid var(--line);padding:8px 10px 11px;font-size:13px}
@@ -103,7 +104,7 @@ dd{margin:0;overflow-wrap:anywhere}
     <div class="controls">
       <input id="query" type="search" placeholder="搜景点、餐馆或菜名" aria-label="搜索景点或餐馆">
       <nav id="routes" aria-label="选择路线"></nav>
-      <nav id="days" aria-label="四天混搭精选"></nav>
+      <nav id="days" aria-label="每日完整路线"></nav>
       <label class="dining-switch"><input type="checkbox" id="show-dining" checked>显示顺路餐馆</label>
     </div>
     <div id="route-notes"></div>
@@ -167,10 +168,11 @@ const dayLines = L.layerGroup().addTo(map);
 const ferry = [[31.23466,121.48896], routePlaces.E.at(-1).coord];
 const shoreBends = {
   "B05:B06": [[31.2462,121.4902],[31.2476,121.4931]],
-  "D08:D09": [[31.1731,121.4583],[31.1808,121.4574],[31.1837,121.4589],[31.18585,121.4611]]
+  "D08:D09": [[31.1731,121.4583],[31.1808,121.4574],[31.1837,121.4589],[31.18585,121.4611]],
+  "D08:D10": [[31.1731,121.4583],[31.1808,121.4574],[31.1837,121.4589]]
 };
-L.polyline(ferry,{renderer:overlay,color:"#386c70",dashArray:"4 5",weight:2.4})
-  .bindTooltip("东金线轮渡 · 金陵东路 ↔ 东昌路").addTo(map);
+const ferryLine = L.polyline(ferry,{renderer:overlay,color:"#386c70",dashArray:"4 5",weight:2.4})
+  .bindTooltip("东金线轮渡 · 金陵东路 ↔ 东昌路");
 
 function el(tag, value="", className="") {
   const node = document.createElement(tag);
@@ -192,12 +194,19 @@ function baidu(endpoint, params) {
 function directions(origin, destination, mode="transit") {
   return baidu("direction", {origin,destination,mode,coord_type:"wgs84"});
 }
-function endpoint(p) { return "latlng:" + p.coord.join(",") + "|name:" + p.query; }
+function endpoint(p) {
+  return p.coord_approx ? p.query : "latlng:" + p.coord.join(",") + "|name:" + p.query;
+}
 function segment(previous,p) {
   return [previous.coord,...(shoreBends[previous.id + ":" + p.id] || []),p.coord];
 }
 function dayStops() {
   return activeDay === null ? null : days[activeDay].stops.map(([id]) => placesById.get(id));
+}
+function stopLabel(p) {
+  if (p.after) return "餐";
+  if (activeDay !== null) return String(days[activeDay].stops.findIndex(([id]) => id === p.id) + 1);
+  return p.id.slice(1);
 }
 function withDining(stops) {
   return get("show-dining").checked
@@ -219,7 +228,7 @@ for (const [key, stops] of Object.entries(routePlaces)) {
   });
 }
 function iconFor(p, active=false) {
-  const label = p.after ? "餐" : p.id.slice(1).replace(/^0/,"");
+  const label = stopLabel(p).replace(/^0/,"");
   return L.divIcon({
     className:"dot-shell", html:'<span class="marker-num' + (active ? ' active' : '') +
       (p.after ? ' dining-pin' : '') + '" style="--key:' + colorFor(p) + '">' + label + '</span>',iconSize:[24,24],iconAnchor:[12,12]
@@ -261,7 +270,8 @@ function makeDetails(p) {
   }
   const actions = el("div","","actions");
   if (p.after) {
-    actions.append(outLink(p.list_name + " ↗",p.source),outLink("高德门店 ↗",p.amap));
+    actions.append(outLink(p.list_name + " ↗",p.source),
+      outLink(p.coord_approx ? "高德搜索门店 ↗" : "高德门店 ↗",p.amap));
     if (p.details) actions.append(outLink("营业与点单资料 ↗",p.details));
     actions.append(outLink("从附近景点查交通 ↗",directions(endpoint(placesById.get(p.after)),endpoint(p))));
   } else actions.append(outLink("开放与票务资料 ↗",p.source));
@@ -361,12 +371,13 @@ function render() {
   if (planned) {
     const day = days[activeDay];
     notes.replaceChildren(el("strong","第 " + (activeDay+1) + " 天 · " + day.name),el("p",
-      day.summary + (get("show-dining").checked ? " 标有「餐」的是顺路选项，按饭点任选。" : "")));
+      day.summary + " 「重点」可优先选，其余站按兴趣取舍。" +
+      (get("show-dining").checked ? " 标有「餐」的是顺路餐馆。" : "")));
   } else if (activeRoute) {
     const r = routes[activeRoute];
     notes.replaceChildren(el("strong",activeRoute + " · " + r.name),el("p",r.summary + "。"+r.transit));
   } else {
-    notes.replaceChildren(el("strong","四天混搭"),el("p","点「第 1 天」到「第 4 天」看每天的建议顺序。A–E 五条区域路线保留全部点位，方便临时换站。"));
+    notes.replaceChildren(el("strong","四天完整路线"),el("p","第 1 天到第 4 天合起来覆盖全部景点。打开任意一天可看完整顺序，带「重点」的点可以优先选。"));
     notes.append(outLink("查外滩到陆家嘴公交／地铁 ↗",directions(endpoint(routePlaces.A[4]),endpoint(routePlaces.E[5]))));
   }
   const list = get("list");
@@ -377,6 +388,8 @@ function render() {
     if (!planned && !keyword && (!activeRoute || activeRoute === key)) line.addTo(map);
     else map.removeLayer(line);
   }
+  if (visible.some(p => p.id === "E10")) ferryLine.addTo(map);
+  else map.removeLayer(ferryLine);
   dayLines.clearLayers();
   if (planned && !keyword) planned.slice(1).forEach((p,i) => {
     const previous = planned[i];
@@ -390,7 +403,7 @@ function render() {
   });
   if (selected && !visible.includes(selected)) selected = null;
   const sections = planned
-    ? [[visible,"建议顺序","#4a6156"]]
+    ? [[visible,"当天完整顺序","#4a6156"]]
     : Object.entries(routes).map(([key,r]) => [visible.filter(p=>p.route===key),key + " · " + r.name,r.color]);
   for (const [found,heading,color] of sections) {
     if (!found.length) continue;
@@ -404,8 +417,10 @@ function render() {
       button.type = "button";
       button.setAttribute("aria-expanded","false");
       const main = el("span","","card-main");
-      main.append(el("span",p.name,"card-title"),el("span",(p.after ? p.best + " · " + p.list_name : p.reason + " · " + p.best),"card-meta"));
-      button.append(el("span",p.after ? "餐" : planned ? p.id : p.id.slice(1),"number"),main,el("span","+","toggle"));
+      const title = el("span",p.name,"card-title");
+      if (planned && days[activeDay].highlights.includes(p.id)) title.append(el("span","重点","priority"));
+      main.append(title,el("span",(p.after ? p.best + " · " + p.list_name : p.reason + " · " + p.best),"card-meta"));
+      button.append(el("span",stopLabel(p),"number"),main,el("span","+","toggle"));
       card.append(button);
       button.addEventListener("click",()=>choose(p));
       section.append(card);
