@@ -4,6 +4,8 @@
 
 「显示顺路餐馆」会在景点之间显示可选用餐处。每家附招牌菜、价格参考、高德门店与上榜或本地推荐来源。高德截图排名是当时显示的名次。
 
+11 月 30 日至 12 月 3 日的每天视图包含约一小时的夜游段、可选延伸和回浦东的地铁路线。展开「晚上」可以查看走法与地图点位。
+
 ## 在本机使用
 
 在项目目录运行以下命令，随后用浏览器打开 `shanghai-map.html`。生成过程只用 Python 3.9 及以上版本的标准库。
@@ -26,4 +28,5 @@ python build_map.py
 - [places.tsv](places.tsv) 保存点位和游览信息，[sources.json](sources.json) 保存参考链接。现场和馆方公告优先。
 - [visitor-references.json](visitor-references.json) 收录补充实地游览建议和阅读链接。小红书原帖可能需要在 App 打开。
 - [dining.json](dining.json) 保存餐馆及其对应的路线点，门店和榜单链接可在点位内查看。
+- [evenings.json](evenings.json) 保存按出行日期安排的夜游和来源。
 - 互动地图使用 [Leaflet](https://leafletjs.com/)。百度交通使用 [百度地图调起 API](https://lbsyun.baidu.com/docs/webapi?title=mapadjustment%2Furi%2Fweb)。定位由浏览器处理，选择「从我的位置查公交」时会把起点坐标传给百度地图。

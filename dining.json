@@ -193,14 +193,14 @@
   },
   {
     "id": "F10",
-    "after": "D09",
+    "after": "D07",
     "name": "牧羊餐厅",
     "coord": [
       31.20173,
       121.43243
     ],
     "address": "徐汇区天平路208弄车间1号（近康平路）",
-    "best": "西岸后回徐汇吃晚饭",
+    "best": "西岸后可转去天平路吃饭",
     "order": "响油鳝丝、油爆虾",
     "budget": "参考约¥90/人",
     "hours": "有午晚市，具体营业与休市时段以门店为准",
@@ -208,7 +208,7 @@
     "source": "https://www.amap.com/ranking/shanghai/shop/310104",
     "details": "https://gs.ctrip.com/html5/you/foods/fooddetail/2/361127.html",
     "amap": "https://www.amap.com/place/B00155D9L0",
-    "note": "从西岸回徐汇街区时可选。龙华中路站搭7号线到肇嘉浜路站，再步行。"
+    "note": "想吃牧羊餐厅可先逛梦中心，再从云锦路站搭11号线到徐家汇站，步行去天平路。想饭后逛西岸，可在梦中心就近吃饭。"
   },
   {
     "id": "F11",

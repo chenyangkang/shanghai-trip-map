@@ -39,6 +39,12 @@ nav button[aria-pressed=true] .route-key{color:#ddede6}
 #route-notes{padding:13px 19px;background:#edf1e9;border-bottom:1px solid var(--line);font-size:13px;color:#344e49}
 #route-notes strong{display:block;font-size:15px;color:var(--ink);margin-bottom:3px}
 #route-notes a{margin-top:5px;display:inline-block}
+.day-notice{margin-top:6px;color:#704517}
+#evening-plan{padding:9px 19px;background:#f1edf4;border-bottom:1px solid var(--line)}
+#evening-plan summary{cursor:pointer;font-size:14px;color:#493558;font-weight:700}
+.evening-body{margin:7px 0 1px;font-size:13px}
+.evening-body p{margin:5px 0}
+.evening-duration{font-size:12px;color:#604e69}
 #result{font-size:12px;color:var(--muted);padding:8px 19px 3px}
 #list{padding:0 13px 12px 19px}
 section.route-list{margin:8px 0 14px}
@@ -87,7 +93,7 @@ dd{margin:0;overflow-wrap:anywhere}
  aside{grid-row:2;border-top:1px solid var(--line);border-right:0;scrollbar-gutter:auto}
  #map-wrap{grid-row:1;grid-column:1}
  .controls{padding:10px 12px}.controls nav{margin-top:7px}
- #list,#route-notes,#result,.disclosure{padding-left:12px;padding-right:12px}
+ #list,#route-notes,#evening-plan,#result,.disclosure{padding-left:12px;padding-right:12px}
  #legend{bottom:20px;left:7px;font-size:10px;padding:3px 6px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -108,6 +114,7 @@ dd{margin:0;overflow-wrap:anywhere}
       <label class="dining-switch"><input type="checkbox" id="show-dining" checked>显示顺路餐馆</label>
     </div>
     <div id="route-notes"></div>
+    <details id="evening-plan" hidden></details>
     <div id="result" aria-live="polite"></div>
     <div id="list"></div>
     <p class="disclosure">开放及票务核对于 2026-11-29。票价为常规成人参考。餐馆人均和榜单名次随时间变化，以门店和高德 App 当天信息为准。地图可离线查看，导航及预约网页需要联网。</p>
@@ -121,7 +128,7 @@ dd{margin:0;overflow-wrap:anywhere}
 <script id="map-data" type="application/json">@@MAP_DATA@@</script>
 <script>
 "use strict";
-const {routes, days, places, dining, basemap} = JSON.parse(document.getElementById("map-data").textContent);
+const {routes, days, evenings, places, dining, basemap} = JSON.parse(document.getElementById("map-data").textContent);
 const get = id => document.getElementById(id);
 const routePlaces = Object.fromEntries(Object.keys(routes).map(key => [key, places.filter(p => p.route === key)]));
 const placesById = new Map(places.map(p => [p.id,p]));
@@ -165,6 +172,7 @@ map.on("zoomend", () => {
 });
 const overlay = L.canvas();
 const dayLines = L.layerGroup().addTo(map);
+const eveningPins = L.layerGroup().addTo(map);
 const ferry = [[31.23466,121.48896], routePlaces.E.at(-1).coord];
 const shoreBends = {
   "B05:B06": [[31.2462,121.4902],[31.2476,121.4931]],
@@ -198,7 +206,9 @@ function endpoint(p) {
   return p.coord_approx ? p.query : "latlng:" + p.coord.join(",") + "|name:" + p.query;
 }
 function segment(previous,p) {
-  return [previous.coord,...(shoreBends[previous.id + ":" + p.id] || []),p.coord];
+  const bends = shoreBends[previous.id + ":" + p.id] ||
+    shoreBends[p.id + ":" + previous.id]?.slice().reverse() || [];
+  return [previous.coord,...bends,p.coord];
 }
 function dayStops() {
   return activeDay === null ? null : days[activeDay].stops.map(([id]) => placesById.get(id));
@@ -245,6 +255,45 @@ function focusMap(options) {
   if (options.length === 1) map.setView(options[0].coord,15.8);
   else map.fitBounds(L.latLngBounds(options.map(p=>p.coord)).pad(.10),{padding:[22,22],maxZoom:15.7,animate:false});
 }
+const eveningPanel = get("evening-plan");
+function renderEveningPins() {
+  eveningPins.clearLayers();
+  if (activeDay === null || eveningPanel.hidden || !eveningPanel.open) return;
+  const points = evenings[activeDay].points;
+  eveningPins.addLayer(L.polyline(points.map(p=>p.coord),{
+    renderer:overlay,color:"#674582",weight:3,dashArray:"3 6",interactive:false
+  }));
+  for (const point of points) {
+    const pin = L.circleMarker(point.coord,{
+      radius:8,color:"#674582",weight:3,fillColor:"#fcf9ff",fillOpacity:1
+    });
+    const popup = el("div");
+    popup.append(el("strong",point.name),el("br"),outLink("百度地点 ↗",baidu("place/search",{query:point.name})));
+    eveningPins.addLayer(pin.bindTooltip(point.name).bindPopup(popup));
+  }
+}
+function renderEvening(keyword) {
+  eveningPanel.hidden = activeDay === null || Boolean(keyword);
+  if (eveningPanel.hidden) {
+    eveningPanel.open = false;
+    renderEveningPins();
+    return;
+  }
+  const evening = evenings[activeDay];
+  const body = el("div","","evening-body");
+  const focus = el("button","在地图上看夜游点位","chip");
+  focus.type = "button";
+  focus.addEventListener("click",()=>focusMap(evening.points));
+  body.append(el("div",evening.duration,"evening-duration"),el("p",evening.main),el("p",evening.extra),
+    el("p","回浦东 · " + evening.return_trip));
+  const links = el("div","","actions");
+  links.append(focus);
+  for (const [label,url] of evening.sources) links.append(outLink(label + " ↗",url));
+  body.append(links);
+  eveningPanel.replaceChildren(el("summary","晚上 · " + evening.title),body);
+  renderEveningPins();
+}
+eveningPanel.addEventListener("toggle",renderEveningPins);
 function makeDetails(p) {
   const wrapper = el("div","","details");
   wrapper.id = "details-" + p.id;
@@ -370,14 +419,17 @@ function render() {
   const notes = get("route-notes");
   if (planned) {
     const day = days[activeDay];
-    notes.replaceChildren(el("strong","第 " + (activeDay+1) + " 天 · " + day.name),el("p",
+    const evening = evenings[activeDay];
+    notes.replaceChildren(el("strong",evening.date + " · 第 " + (activeDay+1) + " 天"),el("p",
       day.summary + " 「重点」可优先选，其余站按兴趣取舍。" +
       (get("show-dining").checked ? " 标有「餐」的是顺路餐馆。" : "")));
+    if (evening.notice) notes.append(el("p",evening.notice,"day-notice"));
   } else if (activeRoute) {
     const r = routes[activeRoute];
     notes.replaceChildren(el("strong",activeRoute + " · " + r.name),el("p",r.summary + "。"+r.transit));
   } else {
-    notes.replaceChildren(el("strong","四天完整路线"),el("p","第 1 天到第 4 天合起来覆盖全部景点。打开任意一天可看完整顺序，带「重点」的点可以优先选。"));
+    notes.replaceChildren(el("strong","11 月 30 日至 12 月 3 日 · 四天完整路线"),
+      el("p","打开任意一天可看完整顺序和晚上安排，带「重点」的点可以优先选。"));
     notes.append(outLink("查外滩到陆家嘴公交／地铁 ↗",directions(endpoint(routePlaces.A[4]),endpoint(routePlaces.E[5]))));
   }
   const list = get("list");
@@ -435,6 +487,7 @@ function render() {
     ? "显示 " + (visible.length-meals) + " 个景点" + (meals ? " · " + meals + " 家可选餐馆" : "")
     : "没有找到匹配的地方";
   focusMap(visible);
+  renderEvening(keyword);
 }
 get("query").addEventListener("input",render);
 get("show-dining").addEventListener("change",render);
