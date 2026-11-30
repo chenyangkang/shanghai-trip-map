@@ -58,7 +58,7 @@ section.route-list{margin:8px 0 14px}
 .card-title{display:block;font-weight:700;font-size:14px;overflow-wrap:anywhere}
 .priority{display:inline-block;margin-left:6px;color:#4a6156;font-size:11px;font-weight:600}
 .closed-label{display:inline-block;margin-left:6px;color:#8a3e2b;font-size:11px;font-weight:600}
-.visited-label{display:inline-block;margin-left:6px;color:var(--muted);font-size:11px;font-weight:600}
+.visited-label,.map-only-label{display:inline-block;margin-left:6px;color:var(--muted);font-size:11px;font-weight:600}
 .card-meta{display:block;font-size:12px;color:var(--muted)}
 .toggle{color:var(--key);font-size:17px;line-height:1}
 .details{border-top:1px solid var(--line);padding:8px 10px 11px;font-size:13px}
@@ -230,7 +230,7 @@ function withDining(stops) {
 
 for (const [key, allStops] of Object.entries(routePlaces)) {
   lineLayers[key] = L.layerGroup().addTo(map);
-  const stops = allStops.filter(p => !p.visited);
+  const stops = allStops.filter(p => !p.visited && !p.map_only);
   stops.slice(1).forEach((p,i) => {
     const previous = stops[i];
     const byTrain = /号线/.test(p.transit);
@@ -303,7 +303,7 @@ function makeDetails(p) {
   const wrapper = el("div","","details");
   wrapper.id = "details-" + p.id;
   const info = el("dl");
-  const stops = dayStops() || routePlaces[p.route];
+  const stops = dayStops() || routePlaces[p.route].filter(stop => !stop.map_only);
   const index = stops.indexOf(p);
   const transfer = index < 0 || activeDay === null ? p.transit : days[activeDay].stops[index][1];
   const rows = p.after ? [
@@ -434,7 +434,7 @@ function render() {
     notes.replaceChildren(el("strong",activeRoute + " · " + r.name),el("p",r.summary + "。"+r.transit));
   } else {
     notes.replaceChildren(el("strong","11 月 30 日至 12 月 3 日 · 行程已更新"),
-      el("p","灰色勾号表示已去过。打开任意一天可看剩下的景点、顺路餐馆和晚上安排。"));
+      el("p","打开任意一天可看顺路点位和晚上安排。灰色勾号表示已去过，标记「备查」的地点可在总图上查看。"));
   }
   const list = get("list");
   list.replaceChildren();
@@ -476,6 +476,7 @@ function render() {
       if (planned && days[activeDay].highlights.includes(p.id)) title.append(el("span","重点","priority"));
       if (closed) title.append(el("span","当天闭馆","closed-label"));
       if (p.visited) title.append(el("span","已去过","visited-label"));
+      if (p.map_only) title.append(el("span","备查","map-only-label"));
       const subtitle = p.after ? p.best + " · " + p.list_name : p.reason + (closed ? "" : " · " + p.best);
       main.append(title,el("span",subtitle,"card-meta"));
       button.append(el("span",stopLabel(p),"number"),main,el("span","+","toggle"));
