@@ -2,40 +2,178 @@
   "外滩观景平台": {
     "tip": "南京东路口人多时，可以沿江往南边走边找开阔处。主要看对岸陆家嘴和晚霞。亮灯时间随季节和活动调整，以当日公告为准。",
     "links": [
-      ["黄浦观霞点位", "https://www.jfdaily.com/sgh/detail?id=4061430"],
-      ["小红书｜国庆去外滩的边边（可能需 App）", "https://www.xiaohongshu.com/explore/6ac24787000000001b022338"]
+      [
+        "黄浦观霞点位",
+        "https://www.jfdaily.com/sgh/detail?id=4061430"
+      ]
     ]
   },
   "愚园路·长宁段": {
-    "tip": "从定西路往江苏路方向走，沿街看梧桐、老洋房、公共市集和橱窗。愚园路1088弄和1032弄的弄口适合街拍。",
+    "tip": "游客实拍里，中山公园到江苏路这段有老洋房、小弄口和咖啡店。沿街先看建筑，店铺按兴趣取舍。",
     "links": [
-      ["长宁区愚园路逛店指南", "https://www.shcn.gov.cn/col314/20260924/1318538.html"]
+      [
+        "愚园路游客实拍",
+        "https://tw.trip.com/moments/poi-yuyuan-road-10520110/"
+      ]
     ]
   },
   "武康路": {
-    "tip": "从武康大楼沿武康路北行，再拐进安福路。两条街可以连走，沿途留意弄口和洋房外观。",
+    "tip": "游记里有人喜欢洋房从街口一路看过去，也有人记录武康大楼前挤满拍照的人。看完转湖南路和复兴西路，沿街拍住宅细节。",
     "links": [
-      ["上海市政府街区介绍", "https://www.shanghai.gov.cn/citywalk/20260625/3492b1b945c146fc96c4585d7b04f00d.html"],
-      ["小红书｜武康路到安福路（可能需 App）", "https://www.xiaohongshu.com/explore/6ab6a858000000001500c370"]
+      [
+        "武康路游客实走游记",
+        "https://you.ctrip.com/travels/2/4025209.html"
+      ],
+      [
+        "武康路街拍现场走访",
+        "https://finance.sina.com.cn/jjxw/2026-08-21/doc-inipakur8128962.shtml"
+      ]
     ]
   },
   "上海犹太难民纪念馆": {
     "tip": "馆方自2026年11月27日起调整常设展，期间一楼部分展区临时封闭，其他区域照常参观。",
     "links": [
-      ["纪念馆局部展区调整公告", "https://www.shhkjrm.com/info/1011/10302.htm"]
+      [
+        "纪念馆局部展区调整公告",
+        "https://www.shhkjrm.com/info/1011/10302.htm"
+      ]
     ]
   },
   "浦东美术馆": {
     "tip": "2026年11月16日至12月15日暂停开放，12月16日起恢复开放。",
     "links": [
-      ["上海文旅闭馆公告", "https://cmp.whlyj.sh.gov.cn/CMP/news_view.ac?id=8932fc1dc76e4a84a1570f183ac8a48a"]
+      [
+        "上海文旅闭馆公告",
+        "https://cmp.whlyj.sh.gov.cn/CMP/news_view.ac?id=8932fc1dc76e4a84a1570f183ac8a48a"
+      ]
     ]
   },
   "上海博物馆东馆": {
     "tip": "馆内楼层多，可以先选青铜、陶瓷两个专题，再按当日开放情况加看感兴趣的展厅。",
     "links": [
-      ["馆方东馆参观指南", "https://www.shanghaimuseum.cn/mu/frontend/pg/service/visit-east"],
-      ["小红书｜沪上漫游·上博东馆（可能需 App）", "https://www.xiaohongshu.com/explore/6acf7bf90000000015007264"]
+      [
+        "馆方东馆参观指南",
+        "https://www.shanghaimuseum.cn/mu/frontend/pg/service/visit-east"
+      ]
+    ]
+  },
+  "北苏州路·沿河步道": {
+    "tip": "实走路线里，北苏州路可以把仓库旧址、老桥和邮政大楼连起来。沿河往东走，体力够可以接着去虹口。",
+    "links": [
+      [
+        "苏州河步行实拍",
+        "https://www.youtube.com/watch?v=j0zCbDKA5Us"
+      ],
+      [
+        "苏州河沿岸游客游记",
+        "https://my.trip.com/moments/detail/shanghai-2-125845827?locale=zh-MY"
+      ]
+    ]
+  },
+  "乍浦路桥": {
+    "tip": "游客实拍能看到桥上朝西拍邮政大楼更有辨识度。遇到机位有人等，河岸上也能看外立面。",
+    "links": [
+      [
+        "苏州河与乍浦路桥游客实拍",
+        "https://my.trip.com/moments/detail/shanghai-2-125845827?locale=zh-MY"
+      ],
+      [
+        "邮政大楼游客点评",
+        "https://gs.ctrip.com/html5/you/comment/2/64805-sight.html"
+      ]
+    ]
+  },
+  "1933老场坊": {
+    "tip": "实地游记提到，空间有辨识度的是窄楼梯、盘旋的坡道和廊桥。园区有办公空间与少量店铺，适合白天专注看建筑和拍照。",
+    "links": [
+      [
+        "游客实走原帖",
+        "https://hk.trip.com/moments/detail/shanghai-2-120113751/"
+      ],
+      [
+        "较新游客实拍与评价",
+        "https://hk.trip.com/moments/poi-1933-old-millfun-87849"
+      ]
+    ]
+  },
+  "山阴路与甜爱路": {
+    "tip": "游客记录里比较耐看的是山阴路的红砖住宅和里弄门头，鲁迅公园可以接着走。甜爱路不长，路过看一段即可。",
+    "links": [
+      [
+        "山阴路游客点评",
+        "https://gs.ctrip.com/html5/you/sight/shanghai2/144178.html"
+      ],
+      [
+        "虹口街巷游客实拍",
+        "https://sg.trip.com/moments/poi-tian-ai-road-90994/"
+      ]
+    ]
+  },
+  "思南公馆": {
+    "tip": "游客拍得较多的是思南路街面的梧桐和洋房。走公园南门和公共街道这一段就能看建筑外观。",
+    "links": [
+      [
+        "思南路游览实拍",
+        "https://tw.trip.com/moments/theme/poi-sinan-road-99882-attraction-993137/"
+      ]
+    ]
+  },
+  "复兴公园": {
+    "tip": "可沿园内步道走到思南路。想看街边洋房，公园南侧出口最方便接续。",
+    "links": [
+      [
+        "复兴公园游客实拍",
+        "https://tw.trip.com/moments/poi-fuxing-park-78448/"
+      ]
+    ]
+  },
+  "长乐路·进贤路": {
+    "tip": "实地走访写到进贤路很短，沿街仍是居民楼、门脸和饭馆。按饭点来，站在人行道上慢慢看即可。",
+    "links": [
+      [
+        "进贤路实地走访",
+        "https://m.yicai.com/news/101952626.html"
+      ]
+    ]
+  },
+  "徐家汇书院": {
+    "tip": "游客提到二层露台能拍旁边的教堂，三楼有不少人在自习。半天行程可先看中庭和露台。",
+    "links": [
+      [
+        "徐家汇书院游客实评",
+        "https://you.ctrip.com/sight/shanghai2/136023014.html"
+      ]
+    ]
+  },
+  "土山湾博物馆": {
+    "tip": "游客提到入口附近的木牌楼和木雕印象最深，后面会走到旧建筑里的工艺展。对这段历史有兴趣再进去。",
+    "links": [
+      [
+        "土山湾博物馆游客点评",
+        "https://you.ctrip.com/sight/shanghai2/110611.html"
+      ]
+    ]
+  },
+  "豫园商城·九曲桥": {
+    "tip": "节假日游客提到过九曲桥拥挤、沿街商铺重复。早上先看园林、九曲桥和庙，在商铺一段按当时人流取舍。",
+    "links": [
+      [
+        "城隍庙一带游客点评",
+        "https://cn.tripadvisor.com/Attraction_Review-g308272-d555286-Reviews-or30-Shanghai_Temple_Of_the_Town_God_Chenghung_Miao-Shanghai.html"
+      ]
+    ]
+  },
+  "湖南路·复兴西路": {
+    "tip": "游客在武康路游记里记录过主路有拍照人流。看完武康大楼，可以顺势进旁边的小路看老住宅和街面。",
+    "links": [
+      [
+        "武康路游客实走游记",
+        "https://you.ctrip.com/travels/2/4025209.html"
+      ],
+      [
+        "武康路街拍现场走访",
+        "https://finance.sina.com.cn/jjxw/2026-08-21/doc-inipakur8128962.shtml"
+      ]
     ]
   }
 }

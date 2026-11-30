@@ -39,7 +39,7 @@
   },
   {
     "id": "F03",
-    "after": "E11",
+    "after": "A03",
     "name": "山西面馆（浦电路店）",
     "coord": [
       31.22231,
@@ -77,14 +77,14 @@
   },
   {
     "id": "F05",
-    "after": "B09",
+    "after": "B16",
     "name": "福和面馆（昆山花园路上海总店）",
     "coord": [
       31.24865,
       121.48291
     ],
     "address": "虹口区天潼路328号1楼112室",
-    "best": "今潮8弄附近晚饭",
+    "best": "天潼路一带吃面",
     "order": "猪肝腰花双浇面",
     "budget": "参考约¥45/人，双浇另计",
     "hours": "参考07:30–21:00，以门店为准",
@@ -92,7 +92,7 @@
     "source": "https://www.amap.com/ranking/shanghai/food/310109",
     "details": "https://guide.16fan.com/inode/347342.html",
     "amap": "https://www.amap.com/place/B0HRDAW2KW",
-    "note": "从今潮8弄沿四川北路往南，再转天潼路。店名含「昆山花园路」，按高德门店页的天潼路地址导航。"
+    "note": "从乍浦路桥北端往天潼路走。按门店页的天潼路地址导航。"
   },
   {
     "id": "F06",
@@ -134,7 +134,7 @@
   },
   {
     "id": "F15",
-    "after": "C12",
+    "after": "C19",
     "name": "帅帅精致家常味（长乐路店）",
     "coord": [
       31.22256,
@@ -143,7 +143,7 @@
     "coord_approx": true,
     "query": "帅帅精致家常味 长乐路175-4号",
     "address": "黄浦区长乐路175-4号（新锦江大酒店旁）",
-    "best": "张园后吃本帮晚饭",
+    "best": "长乐路本帮晚饭",
     "order": "招牌红烧肉、响油鳝丝、酸汤小黄鱼",
     "budget": "高德截图参考¥196/人",
     "hours": "参考11:30–14:00、16:30–21:00，营业与订位以店家确认为准",
@@ -155,14 +155,14 @@
   },
   {
     "id": "F08",
-    "after": "C12",
+    "after": "C19",
     "name": "兰心餐厅（进贤路店）",
     "coord": [
       31.22358,
       121.45534
     ],
     "address": "黄浦区进贤路130号",
-    "best": "逛完张园吃晚饭",
+    "best": "进贤路本帮晚饭",
     "order": "红烧肉、油爆虾、糖醋小黄鱼",
     "budget": "约¥80–130/人",
     "hours": "通常11:00–14:00、17:00起，晚间收档以门店为准",
@@ -170,7 +170,7 @@
     "source": "https://guide.michelin.com/sg/zh_CN/shanghai-municipality/shanghai/restaurant/lan-xin-jinxian-road",
     "details": "https://www.cityhui.com/shop/17932.html",
     "amap": "https://www.amap.com/place/B00154YTJR",
-    "note": "逛完张园步行往南去进贤路。门面小，晚餐高峰可能排队。"
+    "note": "进贤路小店，晚餐高峰可能排队。"
   },
   {
     "id": "F09",
@@ -250,14 +250,14 @@
   },
   {
     "id": "F13",
-    "after": "C12",
+    "after": "C19",
     "name": "台湾风味小吃（长乐邨店）",
     "coord": [
       31.22222,
       121.45426
     ],
     "address": "黄浦区长乐路203号",
-    "best": "张园后吃简餐",
+    "best": "长乐路简餐",
     "order": "卤肉饭、咸蛋黄肉饼",
     "budget": "高德截图参考¥28/人",
     "hours": "以门店当天时段为准",
@@ -265,18 +265,18 @@
     "source": "https://www.amap.com/ranking/shanghai/shop/310101",
     "details": "",
     "amap": "https://www.amap.com/place/B0FFHS1IE2",
-    "note": "从张园向南走到长乐路。想简单吃顿饭时可替代兰心。"
+    "note": "长乐邨沿街小店。想简单吃顿饭，可选这里。"
   },
   {
     "id": "F14",
-    "after": "E11",
+    "after": "A03",
     "name": "湖南特色牛肉米粉",
     "coord": [
       31.22747,
       121.51494
     ],
     "address": "浦东新区南泉北路1035号",
-    "best": "世纪汇后吃米粉",
+    "best": "回浦东后吃米粉",
     "order": "红烧牛肉宽粉",
     "budget": "高德截图参考¥20/人",
     "hours": "以门店当天时段为准",
@@ -290,7 +290,10 @@
     "id": "F16",
     "after": "C15",
     "name": "董记庐春面馆（愚园路店）",
-    "coord": [31.22195, 121.42936],
+    "coord": [
+      31.22195,
+      121.42936
+    ],
     "coord_approx": true,
     "query": "董记庐春面馆 愚园路781号",
     "address": "长宁区愚园路781号",

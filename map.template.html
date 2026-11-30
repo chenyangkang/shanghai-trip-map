@@ -57,6 +57,7 @@ section.route-list{margin:8px 0 14px}
 .card-main{min-width:0}
 .card-title{display:block;font-weight:700;font-size:14px;overflow-wrap:anywhere}
 .priority{display:inline-block;margin-left:6px;color:#4a6156;font-size:11px;font-weight:600}
+.optional-label{display:inline-block;margin-left:6px;color:#725a38;font-size:11px;font-weight:600}
 .closed-label{display:inline-block;margin-left:6px;color:#8a3e2b;font-size:11px;font-weight:600}
 .visited-label,.map-only-label{display:inline-block;margin-left:6px;color:var(--muted);font-size:11px;font-weight:600}
 .card-meta{display:block;font-size:12px;color:var(--muted)}
@@ -278,13 +279,13 @@ function renderEveningPins() {
   }
 }
 function renderEvening(keyword) {
-  eveningPanel.hidden = activeDay === null || Boolean(keyword);
+  const evening = activeDay === null ? null : evenings[activeDay];
+  eveningPanel.hidden = !evening?.title || Boolean(keyword);
   if (eveningPanel.hidden) {
     eveningPanel.open = false;
     renderEveningPins();
     return;
   }
-  const evening = evenings[activeDay];
   const body = el("div","","evening-body");
   const focus = el("button","在地图上看夜游点位","chip");
   focus.type = "button";
@@ -417,6 +418,7 @@ days.forEach((day,index) => {
 function render() {
   const keyword = get("query").value.trim().toLowerCase();
   const planned = dayStops();
+  const optional = new Set(activeDay === null ? [] : days[activeDay].optional_stops);
   const visible = withDining(planned || places).filter(p => (!activeRoute || p.route === activeRoute) &&
     (!keyword || [p.id,p.name,p.query,p.reason,p.kind,p.order,p.address].some(value=>value?.toLowerCase().includes(keyword))));
   for (const button of nav.children) button.setAttribute("aria-pressed",String(activeDay === null && button.dataset.route === activeRoute));
@@ -426,7 +428,7 @@ function render() {
     const day = days[activeDay];
     const evening = evenings[activeDay];
     notes.replaceChildren(el("strong",evening.date + " · 第 " + (activeDay+1) + " 天"),el("p",
-      day.summary + " 「重点」可优先选，其余站按兴趣取舍。" +
+      day.summary + (optional.size ? " 标有「顺路可选」的点可以按当天情况跳过。" : " 「重点」可优先选。") +
       (get("show-dining").checked ? " 标有「餐」的是顺路餐馆。" : "")));
     if (evening.notice) notes.append(el("p",evening.notice,"day-notice"));
   } else if (activeRoute) {
@@ -450,8 +452,9 @@ function render() {
   if (planned && !keyword) planned.slice(1).forEach((p,i) => {
     const previous = planned[i];
     const transfer = days[activeDay].stops[i+1][1];
+    const optionalSegment = optional.has(p.id) || optional.has(previous.id);
     dayLines.addLayer(L.polyline(segment(previous,p),{
-      renderer:overlay,color:routes[p.route].color,opacity:.9,weight:3.5,
+      renderer:overlay,color:routes[p.route].color,opacity:optionalSegment ? .46 : .9,weight:optionalSegment ? 2.5 : 3.5,
       dashArray:/号线/.test(transfer) ? "6 6" : undefined,interactive:false
     }));
   });
@@ -474,6 +477,7 @@ function render() {
       const title = el("span",p.name,"card-title");
       const closed = planned && days[activeDay].closed_stops?.includes(p.id);
       if (planned && days[activeDay].highlights.includes(p.id)) title.append(el("span","重点","priority"));
+      if (optional.has(p.id)) title.append(el("span","顺路可选","optional-label"));
       if (closed) title.append(el("span","当天闭馆","closed-label"));
       if (p.visited) title.append(el("span","已去过","visited-label"));
       if (p.map_only) title.append(el("span","备查","map-only-label"));
