@@ -53,10 +53,17 @@ section.route-list{margin:8px 0 14px}
 .card.active{border-color:var(--key);box-shadow:0 1px 6px #24352b15}
 .card.dining-card{background:#fff7ed}
 .card-select{width:100%;display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;text-align:left;gap:7px;padding:8px;border:0;border-radius:7px;background:transparent}
+.card-select.ranked{grid-template-columns:40px minmax(0,1fr) auto}
 .number{display:inline-grid;place-items:center;color:#fff;background:var(--key);font-size:13px;font-weight:700;width:28px;height:26px;border-radius:5px;font-variant-numeric:tabular-nums}
+.ranked-number{position:relative;display:grid;place-items:center;border-radius:50%;background:#fffcf5;color:#472a16;font:700 11px/1 Arial,sans-serif;font-variant-numeric:tabular-nums}
+.card-select .ranked-number{justify-self:center}
+.visit-ring{position:absolute;border:1px solid var(--key);border-radius:50%;pointer-events:none}
+.ranked-number.active{scale:1.12;background:#ffecc8;filter:drop-shadow(0 1px 3px #51382060)}
 .card-main{min-width:0}
 .card-title{display:block;font-weight:700;font-size:14px;overflow-wrap:anywhere}
 .priority{display:inline-block;margin-left:6px;color:#4a6156;font-size:11px;font-weight:600}
+.visit-level{display:inline-block;margin-left:6px;color:#526461;font-size:11px;font-weight:600}
+.visit-level[data-level="5"],.visit-level[data-level="4"]{color:#804407}
 .optional-label{display:inline-block;margin-left:6px;color:#725a38;font-size:11px;font-weight:600}
 .closed-label{display:inline-block;margin-left:6px;color:#8a3e2b;font-size:11px;font-weight:600}
 .visited-label,.map-only-label{display:inline-block;margin-left:6px;color:var(--muted);font-size:11px;font-weight:600}
@@ -79,6 +86,9 @@ dd{margin:0;overflow-wrap:anywhere}
 #legend{position:absolute;z-index:500;left:12px;bottom:28px;background:#fffdf6eb;border:1px solid #c4d0c2;border-radius:6px;padding:6px 10px;color:#354e46;font-size:12px;pointer-events:none}
 #legend .sample{display:inline-block;vertical-align:middle;width:18px;border-top:2px dashed #456759;margin:0 4px 0 7px}
 #legend .sample:first-child{border-top-style:solid;margin-left:0}
+#visit-legend:not([hidden]){display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+#visit-filter{pointer-events:auto;min-height:28px;padding:2px 6px;border:1px solid #c4a781;border-radius:5px;background:#fff9ec;color:#543315;white-space:nowrap}
+#visit-filter[aria-pressed=true]{background:#70430f;color:#fff}
 .marker-num{color:#fff;background:var(--key);border:2px solid #fff;box-shadow:0 1px 4px #23383275;border-radius:50%;font:700 11px/1 Arial,sans-serif;display:grid;place-items:center;width:24px;height:24px}
 .marker-num.active{scale:1.23;outline:2px solid var(--key)}
 .marker-num.dining-pin{width:22px;height:22px;border-radius:5px;font-family:inherit}
@@ -124,7 +134,11 @@ dd{margin:0;overflow-wrap:anywhere}
   </aside>
   <div id="map-wrap">
     <div id="map" aria-label="上海景点、餐馆和路线地图"></div>
-    <div id="legend"><span class="sample"></span>步行串联<span class="sample"></span>建议搭车／轮渡 · 连线示意</div>
+    <div id="legend"><div><span class="sample"></span>步行串联<span class="sample"></span>建议搭车／轮渡 · 连线示意</div>
+      <div id="visit-legend" hidden><span>1 圈路过 · 5 圈优先</span>
+        <button id="visit-filter" type="button" aria-pressed="false">只看 4–5 级</button>
+      </div>
+    </div>
   </div>
 </main>
 <script>@@LEAFLET_JS@@</script>
@@ -139,6 +153,7 @@ const colorFor = p => p.visited ? "#626a65" : p.after ? "#98413f" : routes[p.rou
 let selected = null;
 let activeRoute = "";
 let activeDay = null;
+let priorityOnly = false;
 let currentPosition = null;
 let userLayer = null;
 const markers = new Map();
@@ -225,6 +240,26 @@ function stopLabel(p) {
   if (activeDay !== null) return String(days[activeDay].stops.findIndex(([id]) => id === p.id) + 1);
   return p.id.slice(1);
 }
+const visitLabels = ["路过再看", "有余力再看", "按兴趣选", "值得留时间", "优先看"];
+const ratingFor = p => days[activeDay]?.ratings?.[p.id];
+const visitLabel = level => level + " 级 · " + visitLabels[level - 1];
+const markerOffset = p => (ratingFor(p)?.[0] ?? 0) * 40;
+const rankIconSize = level => 20 + level * 4;
+function makeRankIcon(p, label, level, active=false) {
+  const icon = el("span", "", "ranked-number" + (active ? " active" : ""));
+  const size = rankIconSize(level) + "px";
+  icon.style.width = size;
+  icon.style.height = size;
+  icon.style.setProperty("--key", colorFor(p));
+  for (let i = 0; i < level; i++) {
+    const ring = el("span", "", "visit-ring");
+    ring.style.inset = (i * 2) + "px";
+    ring.setAttribute("aria-hidden", "true");
+    icon.append(ring);
+  }
+  icon.append(el("span", label));
+  return icon;
+}
 function withDining(stops) {
   return get("show-dining").checked
     ? stops.flatMap(stop => [stop,...dining.filter(restaurant => restaurant.after === stop.id)])
@@ -247,14 +282,26 @@ for (const [key, allStops] of Object.entries(routePlaces)) {
 }
 function iconFor(p, active=false) {
   const label = stopLabel(p).replace(/^0/,"");
+  const rating = ratingFor(p);
+  if (rating) {
+    const level = rating[0];
+    const size = rankIconSize(level);
+    return L.divIcon({className:"dot-shell",html:makeRankIcon(p,label,level,active),
+      iconSize:[size,size],iconAnchor:[size/2,size/2],tooltipAnchor:[0,-size/2]});
+  }
   return L.divIcon({
     className:"dot-shell", html:'<span class="marker-num' + (active ? ' active' : '') +
       (p.after ? ' dining-pin' : '') + '" style="--key:' + colorFor(p) + '">' + label + '</span>',iconSize:[24,24],iconAnchor:[12,12]
   });
 }
+function markerLabel(p) {
+  const rating = ratingFor(p);
+  return rating ? stopLabel(p) + " · " + p.name + " · " + visitLabel(rating[0]) : p.id + " · " + p.name;
+}
 for (const p of [...places,...dining]) {
-  const marker = L.marker(p.coord,{icon:iconFor(p),riseOnHover:true}).bindTooltip(p.id + " · " + p.name,{className:"map-tip",direction:"top",offset:[0,-11]});
-  marker.on("add", () => marker.getElement()?.setAttribute("aria-label", p.id + " " + p.name));
+  const marker = L.marker(p.coord,{icon:iconFor(p),riseOnHover:true})
+    .bindTooltip(() => el("span",markerLabel(p)),{className:"map-tip",direction:"top",offset:[0,-11]});
+  marker.on("add", () => marker.getElement()?.setAttribute("aria-label", markerLabel(p)));
   marker.on("click",() => choose(p,true));
   markers.set(p.id,marker);
 }
@@ -309,9 +356,11 @@ function makeDetails(p) {
   const stops = dayStops() || routePlaces[p.route].filter(stop => !stop.map_only);
   const index = stops.indexOf(p);
   const transfer = index < 0 || activeDay === null ? p.transit : days[activeDay].stops[index][1];
+  const rating = ratingFor(p);
   const rows = p.after ? [
     ["顺路时段",p.best],["推荐点单",p.order],["价格参考",p.budget],["门店地址",p.address],["营业时间",p.hours]
   ] : [
+    ["游览优先级",rating && visitLabel(rating[0]) + "。" + rating[1]],
     ["最佳时间",p.best],["开放与关闭",p.hours],["成人门票",p.ticket],["预约",p.booking],
     ["预约入口",p.channel],[index === 0 ? "起点交通" : "从上一站",transfer]
   ];
@@ -359,7 +408,7 @@ function showCard(p, open) {
   if (!p) return;
   const marker = markers.get(p.id);
   marker.setIcon(iconFor(p,open));
-  marker.setZIndexOffset(open ? 999 : 0);
+  marker.setZIndexOffset(open ? 999 : markerOffset(p));
   const card = cards.get(p.id);
   if (!card) return;
   card.classList.toggle("active",open);
@@ -421,17 +470,22 @@ days.forEach((day,index) => {
 function render() {
   const keyword = get("query").value.trim().toLowerCase();
   const planned = dayStops();
-  const optional = new Set(activeDay === null ? [] : days[activeDay].optional_stops);
+  const day = days[activeDay];
+  if (!day?.ratings) priorityOnly = false;
+  const optional = new Set(day?.optional_stops);
   const visible = withDining(planned || places).filter(p => (!activeRoute || p.route === activeRoute) &&
+    (!priorityOnly || day.ratings[p.after || p.id]?.[0] >= 4) &&
     (!keyword || [p.id,p.name,p.query,p.reason,p.kind,p.order,p.address,p.note].some(value=>value?.toLowerCase().includes(keyword))));
   for (const button of nav.children) button.setAttribute("aria-pressed",String(activeDay === null && button.dataset.route === activeRoute));
   Array.from(dayNav.children).forEach((button,index) => button.setAttribute("aria-pressed",String(activeDay === index)));
+  get("visit-legend").hidden = !day?.ratings;
+  get("visit-filter").setAttribute("aria-pressed",String(priorityOnly));
   const notes = get("route-notes");
   if (planned) {
-    const day = days[activeDay];
     const evening = evenings[activeDay];
     notes.replaceChildren(el("strong",evening.date + " · 第 " + (activeDay+1) + " 天"),el("p",
-      day.summary + (optional.size ? " 标有「顺路可选」的点可以按当天情况跳过。" : " 「重点」可优先选。") +
+      day.summary + (day.ratings ? " 数字是路线顺序，外圈是游览优先级。时间紧就先看 4–5 圈的点。"
+        : optional.size ? " 标有「顺路可选」的点可以按当天情况跳过。" : " 「重点」可优先选。") +
       (get("show-dining").checked ? " 标有「餐」的是顺路餐馆。" : "")));
     if (evening.notice) notes.append(el("p",evening.notice,"day-notice"));
   } else if (activeRoute) {
@@ -473,25 +527,33 @@ function render() {
     for (const p of found) {
       const card = el("article","",p.after ? "card dining-card" : "card");
       card.style.setProperty("--key",colorFor(p));
-      const button = el("button","","card-select");
+      const rating = ratingFor(p);
+      const button = el("button","",rating ? "card-select ranked" : "card-select");
       button.type = "button";
       button.setAttribute("aria-expanded","false");
       const main = el("span","","card-main");
       const title = el("span",p.name,"card-title");
       const closed = planned && days[activeDay].closed_stops?.includes(p.id);
-      if (planned && days[activeDay].highlights.includes(p.id)) title.append(el("span","重点","priority"));
-      if (optional.has(p.id)) title.append(el("span","顺路可选","optional-label"));
+      if (rating) {
+        const level = el("span",visitLabel(rating[0]),"visit-level");
+        level.dataset.level = rating[0];
+        title.append(level);
+      } else {
+        if (day?.highlights.includes(p.id)) title.append(el("span","重点","priority"));
+        if (optional.has(p.id)) title.append(el("span","顺路可选","optional-label"));
+      }
       if (closed) title.append(el("span","当天闭馆","closed-label"));
       if (p.visited) title.append(el("span","已去过","visited-label"));
       if (p.map_only) title.append(el("span","备查","map-only-label"));
       const subtitle = p.after ? p.best + " · " + p.list_name : p.reason + (closed ? "" : " · " + p.best);
       main.append(title,el("span",subtitle,"card-meta"));
-      button.append(el("span",stopLabel(p),"number"),main,el("span","+","toggle"));
+      const number = rating ? makeRankIcon(p,stopLabel(p),rating[0]) : el("span",stopLabel(p),"number");
+      button.append(number,main,el("span","+","toggle"));
       card.append(button);
       button.addEventListener("click",()=>choose(p));
       section.append(card);
       cards.set(p.id,card);
-      markers.get(p.id).setIcon(iconFor(p)).setZIndexOffset(0).addTo(map);
+      markers.get(p.id).setIcon(iconFor(p)).setZIndexOffset(markerOffset(p)).addTo(map);
       if (p === selected) showCard(p,true);
     }
     list.append(section);
@@ -507,6 +569,10 @@ function render() {
 }
 get("query").addEventListener("input",render);
 get("show-dining").addEventListener("change",render);
+get("visit-filter").addEventListener("click",() => {
+  priorityOnly = !priorityOnly;
+  render();
+});
 const locate = get("locate");
 locate.addEventListener("click",() => {
   const status = get("status");
