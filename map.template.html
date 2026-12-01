@@ -178,7 +178,9 @@ const dayLines = L.layerGroup().addTo(map);
 const eveningPins = L.layerGroup().addTo(map);
 const ferryStop = placesById.get("E10");
 const shoreBends = {
-  "B05:B06": [[31.2462,121.4902],[31.2476,121.4931]],
+  "B04:B06": [[31.2462,121.4902],[31.2481,121.4930]],
+  "C33:C34": [[31.21136,121.44549],[31.20901,121.44366]],
+  "C34:D01": [[31.20183,121.43853],[31.19805,121.43566],[31.19457,121.43292]],
   "D08:D09": [[31.1731,121.4583],[31.1808,121.4574],[31.1837,121.4589],[31.18585,121.4611]],
   "D08:D10": [[31.1731,121.4583],[31.1808,121.4574],[31.1837,121.4589]]
 };
@@ -320,7 +322,8 @@ function makeDetails(p) {
     const reference = el("div","","visitor-reference");
     const links = el("div","","actions");
     for (const [label, url] of p.reference.links) links.append(outLink(label + " ↗",url));
-    reference.append(el("strong","游览参考"),el("p",p.reference.tip),links);
+    reference.append(el("strong","游览参考"),el("p",p.reference.tip));
+    if (links.childElementCount) reference.append(links);
     wrapper.append(reference);
   }
   const actions = el("div","","actions");
@@ -420,7 +423,7 @@ function render() {
   const planned = dayStops();
   const optional = new Set(activeDay === null ? [] : days[activeDay].optional_stops);
   const visible = withDining(planned || places).filter(p => (!activeRoute || p.route === activeRoute) &&
-    (!keyword || [p.id,p.name,p.query,p.reason,p.kind,p.order,p.address].some(value=>value?.toLowerCase().includes(keyword))));
+    (!keyword || [p.id,p.name,p.query,p.reason,p.kind,p.order,p.address,p.note].some(value=>value?.toLowerCase().includes(keyword))));
   for (const button of nav.children) button.setAttribute("aria-pressed",String(activeDay === null && button.dataset.route === activeRoute));
   Array.from(dayNav.children).forEach((button,index) => button.setAttribute("aria-pressed",String(activeDay === index)));
   const notes = get("route-notes");
